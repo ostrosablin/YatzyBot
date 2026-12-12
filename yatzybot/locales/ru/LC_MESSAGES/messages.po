@@ -1,0 +1,702 @@
+# Russian translations for YatzyBot.
+msgid ""
+msgstr ""
+"Project-Id-Version: YatzyBot 1.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-12 15:20+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: Russian\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: yatzybot/bot_players.py:10
+msgid "🤖🥉 Very Easy"
+msgstr "🤖🥉 Очень лёгкий"
+
+#: yatzybot/bot_players.py:11
+msgid "🤖🥉 Easy"
+msgstr "🤖🥉 Лёгкий"
+
+#: yatzybot/bot_players.py:12
+msgid "🤖🥈 Medium"
+msgstr "🤖🥈 Средний"
+
+#: yatzybot/bot_players.py:13
+msgid "🤖🥇 Hard"
+msgstr "🤖🥇 Сложный"
+
+#: yatzybot/bot_players.py:14
+msgid "🤖🥇 Very Hard"
+msgstr "🤖🥇 Очень сложный"
+
+#: yatzybot/catalog.py:43 yatzybot/catalog.py:64
+msgid "Yatzy"
+msgstr "Йетзи"
+
+#: yatzybot/catalog.py:44 yatzybot/catalog.py:61
+msgid "Yahtzee"
+msgstr "Яхтзи"
+
+#: yatzybot/catalog.py:45
+msgid "Forced Yatzy"
+msgstr "Последовательное Йетзи"
+
+#: yatzybot/catalog.py:46 yatzybot/catalog.py:63
+msgid "Maxi Yatzy"
+msgstr "Макси Йетзи"
+
+#: yatzybot/catalog.py:47
+msgid "Forced Maxi Yatzy"
+msgstr "Последовательное Макси Йетзи"
+
+#: yatzybot/catalog.py:57
+msgid "Aces"
+msgstr "Тузы"
+
+#: yatzybot/catalog.py:58
+msgid "Ones"
+msgstr "Единицы"
+
+#: yatzybot/catalog.py:66
+msgid "Twos"
+msgstr "Двойки"
+
+#: yatzybot/catalog.py:67
+msgid "Threes"
+msgstr "Тройки"
+
+#: yatzybot/catalog.py:68
+msgid "Fours"
+msgstr "Четвёрки"
+
+#: yatzybot/catalog.py:69
+msgid "Fives"
+msgstr "Пятёрки"
+
+#: yatzybot/catalog.py:70
+msgid "Sixes"
+msgstr "Шестёрки"
+
+#: yatzybot/catalog.py:71
+msgid "One pair"
+msgstr "Одна пара"
+
+#: yatzybot/catalog.py:72
+msgid "Two pairs"
+msgstr "Две пары"
+
+#: yatzybot/catalog.py:73
+msgid "Three pairs"
+msgstr "Три пары"
+
+#: yatzybot/catalog.py:74
+msgid "Three of a kind"
+msgstr "3 одинаковых"
+
+#: yatzybot/catalog.py:75
+msgid "Four of a kind"
+msgstr "4 одинаковых"
+
+#: yatzybot/catalog.py:76
+msgid "Five of a kind"
+msgstr "5 одинаковых"
+
+#: yatzybot/catalog.py:77
+msgid "Full house"
+msgstr "Фулл-хаус"
+
+#: yatzybot/catalog.py:78
+msgid "Castle"
+msgstr "Замок"
+
+#: yatzybot/catalog.py:79
+msgid "Tower"
+msgstr "Башня"
+
+#: yatzybot/catalog.py:80
+msgid "Small straight"
+msgstr "Малый стрит"
+
+#: yatzybot/catalog.py:81
+msgid "Large straight"
+msgstr "Большой стрит"
+
+#: yatzybot/catalog.py:82
+msgid "Full straight"
+msgstr "Полный стрит"
+
+#: yatzybot/catalog.py:83
+msgid "Chance"
+msgstr "Шанс"
+
+#: yatzybot/catalog.py:93
+#, python-brace-format
+msgid "{n} point"
+msgid_plural "{n} points"
+msgstr[0] "{n} очко"
+msgstr[1] "{n} очка"
+msgstr[2] "{n} очков"
+
+#: yatzybot/events.py:43
+#, python-brace-format
+msgid "🎮 {player} joined the game."
+msgstr "🎮 {player} присоединился к игре."
+
+#: yatzybot/events.py:48
+#, python-brace-format
+msgid ""
+"🚀 <b>Game started!</b>\n"
+"Turn order: {order}"
+msgstr ""
+"🚀 <b>Игра началась!</b>\n"
+"Порядок ходов: {order}"
+
+#: yatzybot/events.py:58
+#, python-brace-format
+msgid "upper bonus +{amount}"
+msgstr "бонус верхней секции +{amount}"
+
+#: yatzybot/events.py:64
+#, python-brace-format
+msgid "Yahtzee bonus +{amount}"
+msgstr "бонус Яхтзи +{amount}"
+
+#: yatzybot/events.py:69
+#, python-brace-format
+msgid "💰 {player}: <b>{category}</b> · {points}{suffix}"
+msgstr "💰 {player}: <b>{category}</b> · {points}{suffix}"
+
+#: yatzybot/events.py:78
+#, python-brace-format
+msgid "🥾 {player} was removed from the game."
+msgstr "🥾 Игрок {player} удалён из игры."
+
+#: yatzybot/events.py:79
+#, python-brace-format
+msgid "🚪 {player} left the game."
+msgstr "🚪 {player} покинул игру."
+
+#: yatzybot/events.py:82
+#, python-brace-format
+msgid "👮 {player} is the new game administrator."
+msgstr "👮 {player} — новый администратор игры."
+
+#: yatzybot/events.py:87
+msgid "❌ Game cancelled."
+msgstr "❌ Игра отменена."
+
+#: yatzybot/events.py:88 yatzybot/screens.py:578
+msgid "🏁 <b>Final scores</b>"
+msgstr "🏁 <b>Итоговый счёт</b>"
+
+#: yatzybot/events.py:105
+msgid "This action is not available in the current phase."
+msgstr "Это действие недоступно в текущей фазе."
+
+#: yatzybot/events.py:106
+msgid "You are not in this game."
+msgstr "Вы не участвуете в этой игре."
+
+#: yatzybot/events.py:107
+msgid "You have already left this game."
+msgstr "Вы уже покинули эту игру."
+
+#: yatzybot/events.py:108
+msgid "There is already an active game in this chat."
+msgstr "В этом чате уже есть активная игра."
+
+#: yatzybot/events.py:109
+msgid "There is no active game in this chat."
+msgstr "В этом чате нет активной игры."
+
+#: yatzybot/events.py:110
+msgid "You have already joined this lobby."
+msgstr "Вы уже присоединились к этому лобби."
+
+#: yatzybot/events.py:111
+msgid "This panel is outdated. Use the latest one."
+msgstr "Эта панель устарела. Используйте последнюю версию."
+
+#: yatzybot/events.py:112
+msgid "This action is no longer available."
+msgstr "Это действие больше недоступно."
+
+#: yatzybot/events.py:113
+msgid "Select at least one die to reroll."
+msgstr "Выберите хотя бы один кубик для переброса."
+
+#: yatzybot/events.py:114
+msgid "No rerolls are available. Choose a scoring category."
+msgstr "Перебросов не осталось. Выберите категорию для записи очков."
+
+#: yatzybot/events.py:115
+msgid "The selected dice are invalid. Refresh the panel."
+msgstr "Выбраны недопустимые кубики. Обновите панель."
+
+#: yatzybot/events.py:116
+msgid "This scoring category is no longer available."
+msgstr "Эта категория уже недоступна."
+
+#: yatzybot/events.py:117
+#, python-brace-format
+msgid "This lobby allows at most {limit} computer players."
+msgstr "В этом лобби разрешено не больше {limit} компьютерных игроков."
+
+#: yatzybot/events.py:118
+msgid "There are no computer players to remove."
+msgstr "В лобби нет компьютерных игроков, которых можно удалить."
+
+#: yatzybot/events.py:122
+#, python-brace-format
+msgid "It is {player}'s turn now."
+msgstr "Сейчас ходит {player}."
+
+#: yatzybot/events.py:128
+#, python-brace-format
+msgid "Only the administrator can do this. Retry in {n} minute."
+msgid_plural "Only the administrator can do this. Retry in {n} minutes."
+msgstr[0] "Только администратор может это сделать. Повторите через {n} минуту."
+msgstr[1] "Только администратор может это сделать. Повторите через {n} минуты."
+msgstr[2] "Только администратор может это сделать. Повторите через {n} минут."
+
+#: yatzybot/handlers.py:175
+msgid "The game was saved, but the panel could not be updated. Use /status."
+msgstr "Игра сохранена, но панель не удалось обновить. Используйте /status."
+
+#: yatzybot/help.py:12
+#, python-brace-format
+msgid ""
+"<b>🎲 {variant}: overview</b>\n"
+"Roll {dice} dice, then keep any of them and reroll the rest. You have up "
+"to three rolls per turn. Afterwards, choose one unused scoring category, "
+"even if it scores zero. A category cannot be reused.\n"
+"\n"
+"Tap a die to mark it for reroll, then tap <b>Reroll</b>. Dice are always "
+"sorted to make combinations easy to read. The game has {rounds} rounds "
+"per player; the highest total wins."
+msgstr ""
+"<b>🎲 {variant}: основные правила</b>\n"
+"Бросьте {dice} кубиков, оставьте любые из них и перебросьте остальные. За"
+" ход можно сделать не более трёх бросков. Затем выберите одну "
+"неиспользованную категорию, даже если она принесёт ноль очков. Повторно "
+"использовать категорию нельзя.\n"
+"\n"
+"Нажимайте на кубики, чтобы отметить их для переброса, затем нажмите "
+"<b>Перебросить</b>. Кубики всегда отсортированы, чтобы комбинации было "
+"легче читать. У каждого игрока есть {rounds} раундов; побеждает "
+"наибольший общий счёт."
+
+#: yatzybot/help.py:25
+msgid ""
+"🔀 <b>Forced order:</b> categories must be filled from top to bottom, "
+"starting with the upper section. The upper bonus target is reduced."
+msgstr ""
+"🔀 <b>Последовательный порядок:</b> категории заполняются сверху вниз, "
+"начиная с верхней секции. Порог бонуса верхней секции снижен."
+
+#: yatzybot/help.py:30
+msgid ""
+"🔁 <b>Saved rerolls:</b> each unused reroll is saved for later turns. "
+"After using the two regular rerolls, saved rerolls are spent "
+"automatically."
+msgstr ""
+"🔁 <b>Сохранённые перебросы:</b> каждый неиспользованный переброс "
+"сохраняется для будущих ходов. После двух обычных перебросов сохранённые "
+"расходуются автоматически."
+
+#: yatzybot/help.py:34
+#, python-brace-format
+msgid ""
+"<b>🔼 Upper section</b>\n"
+"Score the sum of dice showing the category's number. For example, three "
+"sixes give 18 points in Sixes.\n"
+"\n"
+"Collect at least {target} upper-section points to receive a bonus of "
+"{bonus} points. The scorecard shows your progress and whether the bonus "
+"is still achievable."
+msgstr ""
+"<b>🔼 Верхняя секция</b>\n"
+"Записывается сумма кубиков со значением выбранной категории. Например, "
+"три шестёрки дают 18 очков в категории «Шестёрки».\n"
+"\n"
+"Наберите не менее {target} очков в верхней секции, чтобы получить бонус в"
+" {bonus} очков. Таблица показывает прогресс и возможность получить бонус."
+
+#: yatzybot/help.py:48
+msgid ""
+"<b>🃏 Yahtzee bonus and jokers</b>\n"
+"After scoring a Yahtzee for 50 points, every later Yahtzee earns a "
+"100-point bonus.\n"
+"\n"
+"For a later Yahtzee, first fill the matching upper-section category if it"
+" is free. If it is already filled, choose any free lower-section "
+"category: Full House scores 25, Small Straight 30, and Large Straight 40."
+" If all lower categories are full, choose a free upper category for zero "
+"points.\n"
+"\n"
+"A Yahtzee scored as zero does not enable bonuses or jokers."
+msgstr ""
+"<b>🃏 Бонус Яхтзи и джокеры</b>\n"
+"После записи Яхтзи за 50 очков каждый следующий Яхтзи приносит бонус в "
+"100 очков.\n"
+"\n"
+"При следующем Яхтзи сначала нужно заполнить соответствующую свободную "
+"категорию верхней секции. Если она уже заполнена, выберите любую "
+"свободную категорию нижней секции: Фулл-хаус приносит 25, Малый стрит 30,"
+" а Большой стрит 40 очков. Если все категории нижней секции заполнены, "
+"выберите свободную верхнюю категорию за ноль очков.\n"
+"\n"
+"Яхтзи, записанный за ноль очков, не включает бонусы и джокеры."
+
+#: yatzybot/help.py:63 yatzybot/screens.py:402
+msgid "<b>🔽 Lower section</b>"
+msgstr "<b>🔽 Нижняя секция</b>"
+
+#: yatzybot/help.py:67
+msgid ""
+"👥 <b>One pair / Two pairs:</b> score the sum of the matching dice; the "
+"highest available pairs are used."
+msgstr ""
+"👥 <b>Одна пара / Две пары:</b> записывается сумма соответствующих "
+"кубиков; выбираются самые старшие доступные пары."
+
+#: yatzybot/help.py:73
+msgid "👥×3 <b>Three pairs:</b> three different pairs; score all six dice."
+msgstr "👥×3 <b>Три пары:</b> три разные пары; суммируются все шесть кубиков."
+
+#: yatzybot/help.py:76
+msgid "the sum of all dice"
+msgstr "сумма всех кубиков"
+
+#: yatzybot/help.py:78
+msgid "the sum of the matching dice"
+msgstr "сумма одинаковых кубиков"
+
+#: yatzybot/help.py:82
+#, python-brace-format
+msgid ""
+"🎲 <b>Three / Four of a kind:</b> at least three or four equal dice; score"
+" {score}."
+msgstr ""
+"🎲 <b>3 / 4 одинаковых:</b> не менее трёх или четырёх одинаковых кубиков; "
+"записывается {score}."
+
+#: yatzybot/help.py:89
+msgid "🎲×5 <b>Five of a kind:</b> score the five matching dice."
+msgstr "🎲×5 <b>5 одинаковых:</b> суммируются пять одинаковых кубиков."
+
+#: yatzybot/help.py:94
+msgid "the sum of the three matching dice and the pair"
+msgstr "сумма трёх одинаковых кубиков и пары"
+
+#: yatzybot/help.py:98
+#, python-brace-format
+msgid "🏠 <b>Full house:</b> three of one value and two of another; score {score}."
+msgstr ""
+"🏠 <b>Фулл-хаус:</b> три кубика одного значения и два другого; "
+"записывается {score}."
+
+#: yatzybot/help.py:104
+msgid "🏰 <b>Castle:</b> two sets of three equal dice; score all dice."
+msgstr ""
+"🏰 <b>Замок:</b> два набора по три одинаковых кубика; суммируются все "
+"кубики."
+
+#: yatzybot/help.py:107
+msgid "🗼 <b>Tower:</b> four of one value and a pair; score all dice."
+msgstr ""
+"🗼 <b>Башня:</b> четыре кубика одного значения и пара; суммируются все "
+"кубики."
+
+#: yatzybot/help.py:112
+msgid ""
+"▶️ <b>Small straight:</b> any four sequential dice; 30 points.\n"
+"⏩ <b>Large straight:</b> five sequential dice; 40 points."
+msgstr ""
+"▶️ <b>Малый стрит:</b> любые четыре последовательных значения; 30 очков.\n"
+"⏩ <b>Большой стрит:</b> пять последовательных значений; 40 очков."
+
+#: yatzybot/help.py:119
+msgid ""
+"▶️ <b>Small straight:</b> 1-2-3-4-5; 15 points.\n"
+"⏩ <b>Large straight:</b> 2-3-4-5-6; 20 points."
+msgstr ""
+"▶️ <b>Малый стрит:</b> 1-2-3-4-5; 15 очков.\n"
+"⏩ <b>Большой стрит:</b> 2-3-4-5-6; 20 очков."
+
+#: yatzybot/help.py:125
+msgid "⏭️ <b>Full straight:</b> 1-2-3-4-5-6; 21 points."
+msgstr "⏭️ <b>Полный стрит:</b> 1-2-3-4-5-6; 21 очко."
+
+#: yatzybot/help.py:127
+msgid "🎲 <b>Chance:</b> any hand; score the sum of all dice."
+msgstr "🎲 <b>Шанс:</b> любая комбинация; суммируются все кубики."
+
+#: yatzybot/help.py:137
+#, python-brace-format
+msgid "💎 <b>{name}:</b> all dice equal; {points} points."
+msgstr "💎 <b>{name}:</b> все кубики одинаковы; {points} очков."
+
+#: yatzybot/screens.py:63
+msgid "🎲 Yatzy"
+msgstr "🎲 Йетзи"
+
+#: yatzybot/screens.py:64
+msgid "💎 Yahtzee"
+msgstr "💎 Яхтзи"
+
+#: yatzybot/screens.py:68
+msgid "🔀 Forced Yatzy"
+msgstr "🔀 Последовательное Йетзи"
+
+#: yatzybot/screens.py:75
+msgid "🎲 Maxi Yatzy"
+msgstr "🎲 Макси Йетзи"
+
+#: yatzybot/screens.py:82
+msgid "🔀 Forced Maxi"
+msgstr "🔀 Последовательное Макси"
+
+#: yatzybot/screens.py:88
+msgid "🌍 Language"
+msgstr "🌍 Язык"
+
+#: yatzybot/screens.py:89 yatzybot/screens.py:179 yatzybot/screens.py:591
+msgid "❓ Help"
+msgstr "❓ Справка"
+
+#: yatzybot/screens.py:94
+msgid ""
+"<b>🎲 YatzyBot</b>\n"
+"Choose a game. Start it in the lobby, alone or with computer players."
+msgstr ""
+"<b>🎲 YatzyBot</b>\n"
+"Выберите игру. Начните её в лобби — в одиночку или с компьютерными "
+"игроками."
+
+#: yatzybot/screens.py:98
+msgid ""
+"<b>🎲 YatzyBot</b>\n"
+"Choose a variant to create a lobby. Players join with the panel buttons."
+msgstr ""
+"<b>🎲 YatzyBot</b>\n"
+"Выберите вариант, чтобы создать лобби. Игроки присоединяются кнопками на "
+"панели."
+
+#: yatzybot/screens.py:115 yatzybot/screens.py:377 yatzybot/screens.py:518
+msgid "◀️ Back"
+msgstr "◀️ Назад"
+
+#: yatzybot/screens.py:122
+msgid "🌍 <b>Choose language</b>"
+msgstr "🌍 <b>Выберите язык</b>"
+
+#: yatzybot/screens.py:178 yatzybot/screens.py:589
+msgid "🏆 Players & scores"
+msgstr "🏆 Игроки и очки"
+
+#: yatzybot/screens.py:186
+msgid "🚪 Leave"
+msgstr "🚪 Покинуть"
+
+#: yatzybot/screens.py:189
+msgid "❌ End game"
+msgstr "❌ Завершить игру"
+
+#: yatzybot/screens.py:213
+#, python-brace-format
+msgid ""
+"<b>Lobby · {count} players</b>\n"
+"{players}\n"
+"\n"
+"The administrator starts the game when everyone is ready. Turn order is "
+"decided by dice, with ties rolled again."
+msgstr ""
+"<b>Лобби · игроков: {count}</b>\n"
+"{players}\n"
+"\n"
+"Администратор начинает игру, когда все готовы. Порядок ходов определяется"
+" бросками кубиков; при ничьей бросок повторяется."
+
+#: yatzybot/screens.py:221
+msgid "🎮 Join"
+msgstr "🎮 Присоединиться"
+
+#: yatzybot/screens.py:222
+msgid "🚀 Start"
+msgstr "🚀 Начать"
+
+#: yatzybot/screens.py:251
+#, python-brace-format
+msgid "🔂 Round {round}/{rounds} · {player}'s turn"
+msgstr "🔂 Раунд {round}/{rounds} · ходит {player}"
+
+#: yatzybot/screens.py:259
+#, python-brace-format
+msgid "🎲 Ready to roll {count} dice."
+msgstr "🎲 Можно бросать кубики. Количество: {count}."
+
+#: yatzybot/screens.py:262
+msgid "🎲 Roll dice"
+msgstr "🎲 Бросить кубики"
+
+#: yatzybot/screens.py:268
+#, python-brace-format
+msgid "Rerolls used: {used}/2"
+msgstr "Использовано перебросов: {used}/2"
+
+#: yatzybot/screens.py:272
+#, python-brace-format
+msgid "Saved reroll: {n}"
+msgid_plural "Saved rerolls: {n}"
+msgstr[0] "Сохранён {n} переброс"
+msgstr[1] "Сохранено {n} переброса"
+msgstr[2] "Сохранено {n} перебросов"
+
+#: yatzybot/screens.py:278
+msgid "Tap a die to mark it for reroll. A ✓ marks the current selection."
+msgstr "Нажимайте на кубики, чтобы отметить их для переброса. ✓ показывает выбор."
+
+#: yatzybot/screens.py:297
+#, python-brace-format
+msgid "🎲 Reroll ({count})"
+msgstr "🎲 Перебросить ({count})"
+
+#: yatzybot/screens.py:305
+msgid "*️⃣ All"
+msgstr "*️⃣ Все"
+
+#: yatzybot/screens.py:306
+msgid "❌ Clear"
+msgstr "❌ Снять выбор"
+
+#: yatzybot/screens.py:311
+msgid "No rerolls left — choose a scoring category."
+msgstr "Перебросов не осталось — выберите категорию для записи очков."
+
+#: yatzybot/screens.py:316
+#, python-brace-format
+msgid "Best available: {category} · {points}"
+msgstr "Лучший вариант: {category} · {points}"
+
+#: yatzybot/screens.py:323
+msgid "🎯 Choose scoring category"
+msgstr "🎯 Выбрать категорию"
+
+#: yatzybot/screens.py:346
+msgid "<b>🏆 Players & scores</b>"
+msgstr "<b>🏆 Игроки и очки</b>"
+
+#: yatzybot/screens.py:411
+#, python-brace-format
+msgid "🔼 Upper: {total}/{target}"
+msgstr "🔼 Верхняя секция: {total}/{target}"
+
+#: yatzybot/screens.py:418
+#, python-brace-format
+msgid "✅ Bonus +{amount}"
+msgstr "✅ Бонус +{amount}"
+
+#: yatzybot/screens.py:420
+msgid "↘️ Bonus is no longer achievable"
+msgstr "↘️ Бонус уже нельзя получить"
+
+#: yatzybot/screens.py:423
+#, python-brace-format
+msgid "🎯 {points} to bonus +{amount}"
+msgstr "🎯 До бонуса +{amount}: {points}"
+
+#: yatzybot/screens.py:431
+#, python-brace-format
+msgid "🃏 Yahtzee bonuses · <b>{amount}</b>"
+msgstr "🃏 Бонусы Яхтзи · <b>{amount}</b>"
+
+#: yatzybot/screens.py:437
+#, python-brace-format
+msgid "🏁 Total · <b>{points}</b>"
+msgstr "🏁 Общая сумма · <b>{points}</b>"
+
+#: yatzybot/screens.py:441
+msgid "👥 All players"
+msgstr "👥 Все игроки"
+
+#: yatzybot/screens.py:442
+msgid "◀️ Back to game"
+msgstr "◀️ Назад к игре"
+
+#: yatzybot/screens.py:454
+#, python-brace-format
+msgid ""
+"<b>🎯 Choose a scoring category</b>\n"
+"🎲 {dice}\n"
+"The shown score includes any bonuses. This ends your turn."
+msgstr ""
+"<b>🎯 Выберите категорию</b>\n"
+"🎲 {dice}\n"
+"Показанный счёт включает бонусы. Это завершит ваш ход."
+
+#: yatzybot/screens.py:461
+#, python-brace-format
+msgid "{icon} {category} · {points}"
+msgstr "{icon} {category} · {points}"
+
+#: yatzybot/screens.py:474
+msgid "◀️ Back to dice"
+msgstr "◀️ Назад к кубикам"
+
+#: yatzybot/screens.py:510
+msgid "📖 Full rules"
+msgstr "📖 Полные правила"
+
+#: yatzybot/screens.py:532
+msgid "Leave this game? Your remaining categories will be scored as zero."
+msgstr "Покинуть игру? Во всех оставшихся категориях будет записан ноль."
+
+#: yatzybot/screens.py:534
+msgid "Leave this lobby?"
+msgstr "Покинуть лобби?"
+
+#: yatzybot/screens.py:542
+msgid "End this game for everyone? This cannot be undone."
+msgstr "Завершить игру для всех? Это действие нельзя отменить."
+
+#: yatzybot/screens.py:544
+msgid "End this game? This cannot be undone."
+msgstr "Завершить игру? Это действие нельзя отменить."
+
+#: yatzybot/screens.py:547
+#, python-brace-format
+msgid "Remove {player} from the game?"
+msgstr "Удалить игрока {player} из игры?"
+
+#: yatzybot/screens.py:549
+#, python-brace-format
+msgid "Score {category} for zero points? This ends your turn."
+msgstr "Записать ноль очков в категорию «{category}»? Это завершит ваш ход."
+
+#: yatzybot/screens.py:551
+msgid "Confirm action"
+msgstr "Подтвердите действие"
+
+#: yatzybot/screens.py:563
+msgid "✅ Yes"
+msgstr "✅ Да"
+
+#: yatzybot/screens.py:564
+msgid "❌ No"
+msgstr "❌ Нет"
+
+#: yatzybot/screens.py:576
+msgid "❌ <b>Game cancelled</b>"
+msgstr "❌ <b>Игра отменена</b>"
+
+#: yatzybot/screens.py:586
+msgid "🎲 New game"
+msgstr "🎲 Новая игра"
+

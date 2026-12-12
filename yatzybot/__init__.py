@@ -1,0 +1,1 @@
+"""Telegram integration for libyatzy."""

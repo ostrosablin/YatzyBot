@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libyatzyai"
+version = "0.1.0"
+description = "Stateless random and expectimax controllers for libyatzy"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+dependencies = ["libyatzy>=1.0,<2"]
+
+[tool.setuptools.packages.find]
+include = ["libyatzyai*"]
