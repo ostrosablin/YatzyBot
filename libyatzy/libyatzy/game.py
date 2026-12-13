@@ -59,7 +59,7 @@ class Standing:
 
 
 class YatzyGame:
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
     BASE_REROLLS = 2
 
     def __init__(
@@ -83,6 +83,7 @@ class YatzyGame:
         self.phase = Phase.LOBBY
         self.round = 1
         self.hand: tuple[int, ...] | None = None
+        self.dice_history: list[tuple[int, ...]] = []
         self.reroll_selection: set[int] = set()
         self.rerolls_used = 0
         self.last_activity = clock()
@@ -281,6 +282,7 @@ class YatzyGame:
 
     def _reset_hand(self) -> None:
         self.hand = None
+        self.dice_history = []
         self.reroll_selection.clear()
         self.rerolls_used = 0
 
@@ -294,6 +296,7 @@ class YatzyGame:
             else validate_dice(dice, self.variant)
         )
         self.hand = tuple(sorted(validate_dice(values, self.variant)))
+        self.dice_history = [self.hand]
         self.reroll_selection.clear()
         self.rerolls_used = 0
         self.phase = Phase.AWAITING_ACTION
@@ -373,6 +376,7 @@ class YatzyGame:
         else:
             player.saved_rerolls -= 1
         self.hand = tuple(sorted(validate_dice(hand, self.variant)))
+        self.dice_history.append(self.hand)
         self.reroll_selection.clear()
         self._touch()
         self._emit(
@@ -414,6 +418,8 @@ class YatzyGame:
                 "yahtzee_bonus": result.yahtzee_bonus,
                 "total": result.total,
                 "saved_rerolls": player.saved_rerolls,
+                "dice_history": [list(hand) for hand in self.dice_history],
+                "scorecard": player.scorecard.serialize(),
             },
         )
         if all(item.scorecard.filled for item in self.players):
@@ -612,6 +618,7 @@ class YatzyGame:
             "current_index": self.current_index,
             "round": self.round,
             "hand": None if self.hand is None else list(self.hand),
+            "dice_history": [list(hand) for hand in self.dice_history],
             "reroll_selection": sorted(self.reroll_selection),
             "rerolls_used": self.rerolls_used,
             "last_activity": self.last_activity,
@@ -642,7 +649,7 @@ class YatzyGame:
         random_source: RandomSource | None = None,
         clock: Callable[[], float] = time,
     ) -> YatzyGame:
-        if data.get("schema_version") != cls.SCHEMA_VERSION:
+        if data.get("schema_version") not in (1, cls.SCHEMA_VERSION):
             raise ValueError("Unsupported libyatzy save version")
         game = cls.__new__(cls)
         game.variant = Variant(data["variant"])
@@ -679,6 +686,22 @@ class YatzyGame:
             raise ValueError("An actionable turn needs dice")
         if game.phase in (Phase.LOBBY, Phase.AWAITING_ROLL) and game.hand is not None:
             raise ValueError("Dice are not valid before a roll")
+        serialized_history = data.get("dice_history")
+        if serialized_history is None:
+            game.dice_history = [] if game.hand is None else [game.hand]
+        else:
+            if not isinstance(serialized_history, list):
+                raise ValueError("Dice history must be a list")
+            game.dice_history = [
+                tuple(sorted(validate_dice(hand, game.variant)))
+                for hand in serialized_history
+            ]
+            if game.hand is None and game.dice_history:
+                raise ValueError("Dice history requires a rolled hand")
+            if game.hand is not None and (
+                not game.dice_history or game.dice_history[-1] != game.hand
+            ):
+                raise ValueError("Dice history must end with the current hand")
         serialized_selection = data.get("reroll_selection", [])
         if not isinstance(serialized_selection, list) or any(
             isinstance(index, bool) or not isinstance(index, int)

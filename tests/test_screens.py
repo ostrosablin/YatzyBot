@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+from html import unescape
+
 import pytest
 from aiogram.types import InlineKeyboardMarkup
-from libyatzy import Phase, Variant
+from libyatzy import Category, Phase, Variant
+from libyatzy.rules import categories_for
 from libyatzyai import Difficulty
+from yatzybot.catalog import CATEGORY_ICONS
 from yatzybot.i18n import Localizer
 from yatzybot.keyboards import Action, GameCallback
 from yatzybot.models import PlayerIdentity
+from yatzybot.scorecard_view import display_width
 from yatzybot.screens import PanelRenderer
 from yatzybot.service import GameService
 
@@ -179,6 +184,57 @@ async def test_dice_keyboard_is_sorted_emoji_only_and_marks_selection(
 
 
 @pytest.mark.asyncio
+async def test_best_move_uses_category_ratio_and_gets_a_direct_button(
+    service: GameService, alice: PlayerIdentity
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    started = await service.start(42, alice, created.game_id, created.revision)
+    rolled = await service.roll(
+        42, alice, created.game_id, started.revision, [2, 6, 6, 6, 6]
+    )
+    assert rolled.ok
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot
+    rendered = renderer().render(snapshot)
+    assert "Best available: Four of a kind · 24 points" in rendered.text
+    assert "Best available: Chance" not in rendered.text
+    rows = rendered.reply_markup.inline_keyboard
+    scoring_row = next(
+        index
+        for index, row in enumerate(rows)
+        if any(
+            button.callback_data
+            and GameCallback.unpack(button.callback_data).action == Action.SCORING.value
+            for button in row
+        )
+    )
+    best_button = rows[scoring_row + 1][0]
+    assert best_button.text == "⭐ Best move: Four of a kind · 24 points"
+    assert best_button.callback_data is not None
+    best_callback = GameCallback.unpack(best_button.callback_data)
+    assert best_callback.action == Action.SCORE.value
+    assert best_callback.value == Category.FOUR_OF_A_KIND.value
+
+
+@pytest.mark.asyncio
+async def test_equal_ratios_use_absolute_points_and_weak_move_has_no_button(
+    service: GameService, alice: PlayerIdentity
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    started = await service.start(42, alice, created.game_id, created.revision)
+    await service.roll(
+        42, alice, created.game_id, started.revision, [1, 1, 2, 2, 6]
+    )
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot
+    rendered = renderer().render(snapshot)
+    assert "Best available: Chance · 12 points" in rendered.text
+    assert not any(
+        item.action == Action.SCORE.value for item in callbacks(rendered.reply_markup)
+    )
+
+
+@pytest.mark.asyncio
 async def test_maxi_has_six_dice_and_paginated_scoring(
     service: GameService, alice: PlayerIdentity
 ) -> None:
@@ -216,7 +272,7 @@ async def test_maxi_has_six_dice_and_paginated_scoring(
 
 
 @pytest.mark.asyncio
-async def test_scorecard_is_single_player_mobile_safe_text(
+async def test_scorecard_is_single_player_aligned_monospace_text(
     service: GameService, alice: PlayerIdentity
 ) -> None:
     created = await service.create_lobby(42, alice, Variant.MAXI_YATZY)
@@ -224,12 +280,29 @@ async def test_scorecard_is_single_player_mobile_safe_text(
     await service.navigate(42, alice, created.game_id, "scorecard", "1")
     snapshot = await service.snapshot(created.game_id)
     assert snapshot
+    snapshot.game.current_player.scorecard.scores[Category.ONES] = 3
+    snapshot.game.current_player.scorecard.scores[Category.SIXES] = 30
     rendered = renderer().render(snapshot)
     assert "Alice" in rendered.text
-    assert "<pre>" not in rendered.text and "<code>" not in rendered.text
+    assert "<pre>" in rendered.text and "<code>" not in rendered.text
     assert "Three pairs" in rendered.text
     assert "Total" in rendered.text
     assert "Bob" not in rendered.text
+
+    table = unescape(rendered.text.split("<pre>", 1)[1].split("</pre>", 1)[0])
+    assert all(
+        CATEGORY_ICONS[category] in table
+        for category in categories_for(Variant.MAXI_YATZY)
+    )
+    assert "🔼 Upper section" in table
+    lines = table.splitlines()
+    assert lines[lines.index("🔽 Lower section") - 1] == ""
+    ones = next(line for line in lines if "Ones" in line)
+    twos = next(line for line in lines if "Twos" in line)
+    sixes = next(line for line in lines if "Sixes" in line)
+    assert ones.endswith("3") and twos.endswith("—") and sixes.endswith("30")
+    assert display_width(ones) == display_width(twos) == display_width(sixes)
+    assert ones.rindex("3") == sixes.rindex("30") + 1
 
 
 @pytest.mark.asyncio

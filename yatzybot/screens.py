@@ -5,8 +5,8 @@ from html import escape
 from typing import Sequence, TypeVar
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from libyatzy import Category, Phase, PlayerKind, Variant
-from libyatzy.rules import categories_for, upper_bonus_value
+from libyatzy import Category, Phase, PlayerKind, ScoreOption, Variant
+from libyatzy.rules import categories_for, max_category_score
 
 from .bot_players import ACTIVE_DIFFICULTIES, difficulty_label
 from .catalog import (
@@ -21,6 +21,7 @@ from .help import help_pages
 from .i18n import Localizer, N_, Translator
 from .keyboards import Action, callback_button
 from .models import GameRecord, Lifecycle, Screen
+from .scorecard_view import render_scorecard
 from .service import Snapshot
 
 
@@ -38,6 +39,26 @@ def _paginate(items: Sequence[T], page: int, size: int) -> tuple[list[T], int, i
     pages = max(1, (len(items) + size - 1) // size)
     page = min(max(0, page), pages - 1)
     return list(items[page * size : (page + 1) * size]), page, pages
+
+
+def _score_ratio(option: ScoreOption, variant: Variant) -> float:
+    return option.score / max_category_score(option.category, variant)
+
+
+def _rank_score_options(
+    options: Sequence[ScoreOption], variant: Variant
+) -> list[ScoreOption]:
+    order = {
+        category: index for index, category in enumerate(categories_for(variant))
+    }
+    return sorted(
+        options,
+        key=lambda option: (
+            -_score_ratio(option, variant),
+            -option.total,
+            order[option.category],
+        ),
+    )
 
 
 class PanelRenderer:
@@ -309,13 +330,17 @@ class PanelRenderer:
                 rows.append(controls)
             else:
                 body += "\n" + tr.gettext("No rerolls left — choose a scoring category.")
-            options = current.scorecard.score_options(game.hand)
+            options = _rank_score_options(
+                current.scorecard.score_options(game.hand), game.variant
+            )
             if options:
                 best = options[0]
+                best_category = escape(category_label(best.category, tr, game.variant))
+                best_points = points_label(best.total, tr)
                 body += "\n" + tr.gettext(
                     "Best available: {category} · {points}",
-                    category=escape(category_label(best.category, tr, game.variant)),
-                    points=points_label(best.total, tr),
+                    category=best_category,
+                    points=best_points,
                 )
                 rows.append(
                     [
@@ -326,6 +351,21 @@ class PanelRenderer:
                         )
                     ]
                 )
+                if _score_ratio(best, game.variant) > 0.5:
+                    rows.append(
+                        [
+                            callback_button(
+                                tr.gettext(
+                                    "⭐ Best move: {category} · {points}",
+                                    category=best_category,
+                                    points=best_points,
+                                ),
+                                Action.SCORE,
+                                record,
+                                best.category.value,
+                            )
+                        ]
+                    )
         rows += self._utility(snapshot)
         return RenderedPanel(body, InlineKeyboardMarkup(inline_keyboard=rows))
 
@@ -392,51 +432,12 @@ class PanelRenderer:
         game = snapshot.game
         player_id = snapshot.panel.view.player_id or game.current_player.player_id
         player = game.player_map.get(player_id, game.current_player)
-        scorecard = player.scorecard
         name = self._name(snapshot, player.player_id)
-        lines = [f"<b>📝 {name}</b>", escape(variant_label(game.variant, tr))]
-        for category in categories_for(game.variant):
-            if category == Category.PAIR or (
-                game.variant.yahtzee and category == Category.THREE_OF_A_KIND
-            ):
-                lines.append(tr.gettext("<b>🔽 Lower section</b>"))
-            label = category_label(category, tr, game.variant)
-            score = scorecard.scores[category]
-            lines.append(
-                f"{CATEGORY_ICONS[category]} {escape(label)} · <b>{'—' if score is None else score}</b>"
-            )
-            if category == Category.SIXES:
-                lines.append(
-                    tr.gettext(
-                        "🔼 Upper: {total}/{target}",
-                        total=scorecard.upper_total,
-                        target=scorecard.upper_bonus_target,
-                    )
-                )
-                bonus_value = upper_bonus_value(game.variant)
-                if scorecard.upper_bonus:
-                    status = tr.gettext("✅ Bonus +{amount}", amount=bonus_value)
-                elif scorecard.upper_bonus_lost:
-                    status = tr.gettext("↘️ Bonus is no longer achievable")
-                else:
-                    status = tr.gettext(
-                        "🎯 {points} to bonus +{amount}",
-                        points=points_label(scorecard.upper_bonus_remaining, tr),
-                        amount=bonus_value,
-                    )
-                lines.append(status)
-        if game.variant.yahtzee:
-            lines.append(
-                tr.gettext(
-                    "🃏 Yahtzee bonuses · <b>{amount}</b>",
-                    amount=scorecard.yahtzee_bonus,
-                )
-            )
-        lines.append(
-            tr.gettext(
-                "🏁 Total · <b>{points}</b>", points=points_label(scorecard.total, tr)
-            )
-        )
+        lines = [
+            f"<b>📝 {name}</b>",
+            escape(variant_label(game.variant, tr)),
+            render_scorecard(player.scorecard, game.variant, tr),
+        ]
         rows = [
             [callback_button(tr.gettext("👥 All players"), Action.SCORES, snapshot.record)],
             [callback_button(tr.gettext("◀️ Back to game"), Action.GAME, snapshot.record)],
@@ -448,7 +449,9 @@ class PanelRenderer:
         game = snapshot.game
         record = snapshot.record
         assert game.hand is not None
-        options = game.current_player.scorecard.score_options(game.hand)
+        options = _rank_score_options(
+            game.current_player.scorecard.score_options(game.hand), game.variant
+        )
         page_options, page, pages = _paginate(options, snapshot.panel.view.page, 8)
         body = self._variant_header(snapshot) + "\n" + tr.gettext(
             "<b>🎯 Choose a scoring category</b>\n🎲 {dice}\n"

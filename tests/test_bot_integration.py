@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import random
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call
 
 import pytest
 from libyatzy import Phase, PlayerKind, Variant
@@ -171,6 +171,7 @@ async def test_runner_finishes_bot_turn_and_recovers_after_restart(
             difficulty: RandomController(rng=random.Random(20))
             for difficulty in Difficulty
         },
+        action_delay=0,
     )
     created = await service.create_lobby(-100, alice, Variant.FORCED_YATZY)
     added = await service.add_bot(
@@ -210,6 +211,40 @@ async def test_runner_finishes_bot_turn_and_recovers_after_restart(
     assert restored_bot.scorecard.filled_count == 2
     assert snapshot.game.phase is Phase.AWAITING_ROLL
     assert snapshot.game.current_player.player_id == alice.user_id
+
+
+@pytest.mark.asyncio
+async def test_runner_waits_after_every_bot_action(
+    database: Database,
+    alice: PlayerIdentity,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service = GameService(database, random_source=SequenceRandom((1, 6)))
+    panels = AsyncMock(spec=PanelManager)
+    runner = BotRunner(
+        service,
+        panels,
+        controllers={
+            difficulty: RandomController(rng=random.Random(20))
+            for difficulty in Difficulty
+        },
+        action_delay=5,
+    )
+    sleep = AsyncMock()
+    monkeypatch.setattr("yatzybot.bot_runner.asyncio.sleep", sleep)
+    created = await service.create_lobby(-100, alice, Variant.FORCED_YATZY)
+    added = await service.add_bot(
+        -100, alice, created.game_id, created.revision, Difficulty.HARD
+    )
+    started = await service.start(-100, alice, created.game_id, added.revision)
+    assert started.ok
+
+    await runner.run_game(created.game_id)
+
+    assert panels.publish_and_deliver.await_count >= 2
+    assert sleep.await_args_list == [call(5.0)] * panels.publish_and_deliver.await_count
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot and snapshot.game.current_player.player_id == alice.user_id
 
 
 @pytest.mark.asyncio

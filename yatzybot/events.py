@@ -3,11 +3,12 @@ from __future__ import annotations
 from html import escape
 from typing import Iterable
 
-from libyatzy import EventKind, GameEvent, Variant
+from libyatzy import EventKind, GameEvent, Scorecard, Variant
 
-from .catalog import category_label, place_label, points_label
+from .catalog import DICE_FACES, category_label, place_label, points_label
 from .i18n import N_, Translator
 from .models import Notice
+from .scorecard_view import render_scorecard
 
 
 def project_events(events: Iterable[GameEvent]) -> list[Notice]:
@@ -65,13 +66,31 @@ def render_notice(
                 )
             )
         suffix = f" · {', '.join(bonuses)}" if bonuses else ""
-        return translator.gettext(
+        message = translator.gettext(
             "💰 {player}: <b>{category}</b> · {points}{suffix}",
             player=_name(args["player_id"], names),
             category=escape(category),
             points=points_label(args["score"], translator),
             suffix=suffix,
         )
+        history = args.get("dice_history", [])
+        if history:
+            rolls = "\n".join(
+                f"{index}. "
+                + " ".join(DICE_FACES[value] for value in dice)
+                for index, dice in enumerate(history, start=1)
+            )
+            message += "\n\n" + translator.gettext(
+                "🎲 Dice history:\n{history}", history=rolls
+            )
+        serialized_scorecard = args.get("scorecard")
+        if serialized_scorecard is not None:
+            scorecard = Scorecard.deserialize(variant, serialized_scorecard)
+            message += "\n\n" + translator.gettext(
+                "📝 Scorecard:\n{scorecard}",
+                scorecard=render_scorecard(scorecard, variant, translator),
+            )
+        return message
     if kind == EventKind.PLAYER_LEFT.value:
         player = _name(args["player_id"], names)
         if args.get("initiator_id", args["player_id"]) != args["player_id"]:

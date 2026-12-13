@@ -22,6 +22,7 @@ class BotRunner:
         *,
         controllers: Mapping[Difficulty, Controller] | None = None,
         recovery_interval: float = 5.0,
+        action_delay: float = 5.0,
     ) -> None:
         self.service = service
         self.panels = panels
@@ -32,7 +33,10 @@ class BotRunner:
                 for difficulty in ACTIVE_DIFFICULTIES
             }
         )
+        if action_delay < 0:
+            raise ValueError("Bot action delay must be non-negative")
         self.recovery_interval = recovery_interval
+        self.action_delay = action_delay
         self._locks: dict[int, asyncio.Lock] = {}
 
     def _lock(self, game_id: int) -> asyncio.Lock:
@@ -60,7 +64,7 @@ class BotRunner:
                         logger.warning("Bot action was rejected in game %s: %s", game_id, outcome.errors)
                         return
                     await self.panels.publish_and_deliver(outcome)
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(self.action_delay)
                 except asyncio.CancelledError:
                     raise
                 except Exception:

@@ -9,6 +9,7 @@ ENVIRONMENT_KEYS = (
     "YATZYBOT_DB_PATH",
     "YATZYBOT_TIMEOUT",
     "YATZYBOT_MAX_BOTS",
+    "YATZYBOT_BOT_ACTION_DELAY",
     "YATZYBOT_GROUP_RATE_LIMIT",
     "YATZYBOT_GROUP_RATE_WINDOW",
     "YATZYBOT_GROUP_RATE_SOFT_FRACTION",
@@ -31,6 +32,14 @@ def test_token_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
         Settings.from_env()
 
 
+def test_bot_action_delay_defaults_to_five_seconds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clear_environment(monkeypatch)
+    monkeypatch.setenv("YATZYBOT_TOKEN", "test-token")
+    assert Settings.from_env().bot_action_delay == 5.0
+
+
 def test_environment_configures_storage_timeout_rates_and_rules(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -39,6 +48,7 @@ def test_environment_configures_storage_timeout_rates_and_rules(
     monkeypatch.setenv("YATZYBOT_DB_PATH", "/tmp/test-yatzy.db")
     monkeypatch.setenv("YATZYBOT_TIMEOUT", "12.5")
     monkeypatch.setenv("YATZYBOT_MAX_BOTS", "3")
+    monkeypatch.setenv("YATZYBOT_BOT_ACTION_DELAY", "2.5")
     monkeypatch.setenv("YATZYBOT_GROUP_RATE_LIMIT", "10")
     monkeypatch.setenv("YATZYBOT_GROUP_RATE_WINDOW", "30")
     monkeypatch.setenv("YATZYBOT_GROUP_RATE_SOFT_FRACTION", "0.4")
@@ -49,6 +59,7 @@ def test_environment_configures_storage_timeout_rates_and_rules(
     assert settings.database_path == "/tmp/test-yatzy.db"
     assert settings.inactivity_timeout == 12.5
     assert settings.max_bots == 3
+    assert settings.bot_action_delay == 2.5
     assert settings.group_rate_limit == 10
     assert settings.group_rate_window == 30
     assert settings.group_rate_soft_fraction == 0.4
@@ -63,6 +74,7 @@ def test_environment_configures_storage_timeout_rates_and_rules(
         ("YATZYBOT_TIMEOUT", "0"),
         ("YATZYBOT_MAX_BOTS", "-1"),
         ("YATZYBOT_MAX_BOTS", "1000"),
+        ("YATZYBOT_BOT_ACTION_DELAY", "-0.1"),
         ("YATZYBOT_GROUP_RATE_LIMIT", "-1"),
         ("YATZYBOT_GROUP_RATE_WINDOW", "0"),
         ("YATZYBOT_GROUP_RATE_SOFT_FRACTION", "1"),

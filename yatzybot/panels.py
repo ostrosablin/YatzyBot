@@ -247,11 +247,25 @@ class PanelManager:
         chunks: list[str] = []
         current = ""
         for rendered in lines:
+            units: list[str] = []
+            pre_block: list[str] | None = None
             for line in rendered.splitlines():
-                candidate = line if not current else f"{current}\n{line}"
+                if pre_block is not None:
+                    pre_block.append(line)
+                    if "</pre>" in line:
+                        units.append("\n".join(pre_block))
+                        pre_block = None
+                elif "<pre>" in line and "</pre>" not in line:
+                    pre_block = [line]
+                else:
+                    units.append(line)
+            if pre_block is not None:
+                units.append("\n".join(pre_block))
+            for unit in units:
+                candidate = unit if not current else f"{current}\n{unit}"
                 if len(candidate) > limit and current:
                     chunks.append(current)
-                    current = line
+                    current = unit
                 else:
                     current = candidate
         if current:

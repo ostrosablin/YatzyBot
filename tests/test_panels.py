@@ -8,7 +8,8 @@ import pytest
 from aiogram.exceptions import TelegramBadRequest, TelegramNetworkError
 from aiogram.methods import EditMessageText, SendMessage
 from aiogram.types import Chat, Message
-from libyatzy import Variant
+from libyatzy import Category, Variant
+from yatzybot.db import Database
 from yatzybot.i18n import Localizer
 from yatzybot.models import ActionOutcome, Lifecycle, PlayerIdentity
 from yatzybot.panels import PanelManager
@@ -21,6 +22,7 @@ from yatzybot.repository import (
 from yatzybot.screens import PanelRenderer
 from yatzybot.service import GameService
 
+from conftest import SequenceRandom
 from test_screens import RULES
 
 
@@ -111,6 +113,48 @@ async def test_dice_and_navigation_edit_in_place_without_dice_messages(
     assert bot.send_message.await_count == sends
     panel = await get_panel(service.database.connection, created.game_id)
     assert panel and panel.message_id == original_id
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("locale", ["en", "ru"])
+async def test_scored_notice_contains_dice_history_and_scorecard(
+    database: Database,
+    alice: PlayerIdentity,
+    locale: str,
+) -> None:
+    service = GameService(database, random_source=SequenceRandom((6,)))
+    bot = make_bot()
+    panels = manager(bot, service)
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    await service.set_chat_language(42, locale, created.game_id)
+    started = await service.start(42, alice, created.game_id, created.revision)
+    rolled = await service.roll(
+        42, alice, created.game_id, started.revision, [1, 2, 3, 4, 5]
+    )
+    selected = await service.toggle_die(42, alice, created.game_id, rolled.revision, 4)
+    rerolled = await service.reroll(42, alice, created.game_id, selected.revision)
+    scored = await service.score(
+        42, alice, created.game_id, rerolled.revision, Category.CHANCE
+    )
+
+    await panels.publish_and_deliver(scored)
+
+    history_title = {"en": "Dice history", "ru": "История бросков"}[locale]
+    scorecard_title = {"en": "Scorecard", "ru": "Таблица очков"}[locale]
+    texts = [call.kwargs["text"] for call in bot.send_message.await_args_list]
+    notice = next(text for text in texts if history_title in text)
+    assert "1. 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣" in notice
+    assert "2. 1️⃣ 2️⃣ 3️⃣ 4️⃣ 6️⃣" in notice
+    assert scorecard_title in notice
+    assert "<pre>" in notice and "</pre>" in notice
+    assert {"en": "Chance", "ru": "Шанс"}[locale] in notice
+    assert {"en": "Total", "ru": "Общая сумма"}[locale] in notice
+
+
+def test_outbox_chunks_do_not_split_monospace_blocks() -> None:
+    block = "<pre>first\nsecond</pre>"
+    chunks = PanelManager._chunks(["x" * 15, block], limit=20)
+    assert chunks == ["x" * 15, block]
 
 
 @pytest.mark.asyncio

@@ -4,9 +4,10 @@ YatzyBot is a bilingual Telegram bot for solo and multiplayer Yatzy/Yahtzee. It 
 
 - Yatzy, Yahtzee, Forced Yatzy, Maxi Yatzy, and Forced Maxi Yatzy.
 - English and Russian through Babel, including Russian plural forms.
-- Inline keyboards for lobby management, sorted dice selection, rerolls, scoring, help, and scorecards.
-- Computer players with deterministic Hard (0.0 noise) and calibrated Medium (0.25) / Easy (0.55) levels, persistent difficulty, and automatic turn recovery.
-- Per-player, mobile-friendly scorecards without a monospace table dependency.
+- Inline keyboards for lobby management, sorted dice selection, rerolls, scoring, help, and scorecards. Scoring hints rank category yield relative to its maximum, with a direct button for strong moves.
+- Computer players with deterministic Hard (0.0 noise) and calibrated Medium (0.25) / Easy (0.55) levels, persistent difficulty, configurable action pacing, and automatic turn recovery.
+- Per-player, mobile-friendly scorecards with aligned monospace values and separated upper/lower sections.
+- Turn summaries with the complete dice history and the player's updated scorecard.
 - Secure local dice generation with number emojis; no Telegram `send_dice` calls.
 - SQLite recovery of active games, panel state, and pending notices after a restart.
 - A sliding-window Telegram rate limiter with `RetryAfter` handling.
@@ -46,6 +47,7 @@ Use `/start` to open the game menu. `/status` restores the current panel, `/help
 | `YATZYBOT_DB_PATH` | `yatzybot.db` | SQLite database path |
 | `YATZYBOT_TIMEOUT` | `1800` | Inactivity timeout in seconds before other players can manage a game |
 | `YATZYBOT_MAX_BOTS` | `5` | Maximum computer players per lobby (0–999) |
+| `YATZYBOT_BOT_ACTION_DELAY` | `5` | Pause in seconds after every computer action; 0 disables it |
 | `YATZYBOT_GROUP_RATE_LIMIT` | `20` | Content messages per group window |
 | `YATZYBOT_GROUP_RATE_WINDOW` | `60` | Group rate-window duration in seconds |
 | `YATZYBOT_GROUP_RATE_SOFT_FRACTION` | `0.5` | Window utilization where progressive delays begin |
@@ -66,7 +68,7 @@ pytest
 mypy libyatzy/libyatzy libyatzyai/libyatzyai yatzybot
 ```
 
-Tests cover all scoring variants, joker rules, turn-order ties, reroll banks, state validation, JSON round trips, deterministic AI decisions, Hard-versus-dummy games, bot lobby controls and recovery, service transactions, callbacks, mobile-sized screens, translations, rate limiting, outbox concurrency, and full multiplayer games across repeated database restarts.
+Tests cover all scoring variants, joker rules, turn-order ties, reroll banks, state validation, JSON round trips and legacy saves, deterministic AI decisions, Hard-versus-dummy games, bot pacing and recovery, service transactions, callbacks, aligned mobile-sized scorecards, turn-history notices, translations, rate limiting, outbox concurrency, and full multiplayer games across repeated database restarts.
 
 After changing user-facing strings, refresh and compile the catalogs:
 

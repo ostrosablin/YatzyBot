@@ -55,7 +55,9 @@ async def run() -> None:
         ),
     )
     dispatcher = Dispatcher()
-    bot_runner = BotRunner(service, panels)
+    bot_runner = BotRunner(
+        service, panels, action_delay=settings.bot_action_delay
+    )
     dispatcher.include_router(
         create_router(service, panels, localizer, bot_runner=bot_runner)
     )

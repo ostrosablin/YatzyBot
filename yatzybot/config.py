@@ -16,6 +16,7 @@ class Settings:
     database_path: str = "yatzybot.db"
     inactivity_timeout: float = 1800
     max_bots: int = 5
+    bot_action_delay: float = 5.0
     group_rate_limit: int = 20
     group_rate_window: float = 60.0
     group_rate_soft_fraction: float = 0.5
@@ -35,6 +36,7 @@ class Settings:
             database_path=os.environ.get("YATZYBOT_DB_PATH", "yatzybot.db"),
             inactivity_timeout=float(os.environ.get("YATZYBOT_TIMEOUT", "1800")),
             max_bots=int(os.environ.get("YATZYBOT_MAX_BOTS", "5")),
+            bot_action_delay=float(os.environ.get("YATZYBOT_BOT_ACTION_DELAY", "5")),
             group_rate_limit=int(os.environ.get("YATZYBOT_GROUP_RATE_LIMIT", "20")),
             group_rate_window=float(os.environ.get("YATZYBOT_GROUP_RATE_WINDOW", "60")),
             group_rate_soft_fraction=float(
@@ -60,6 +62,8 @@ class Settings:
             raise ValueError("YATZYBOT_TIMEOUT must be positive")
         if self.max_bots not in range(1000):
             raise ValueError("YATZYBOT_MAX_BOTS must be between 0 and 999")
+        if self.bot_action_delay < 0:
+            raise ValueError("YATZYBOT_BOT_ACTION_DELAY must be non-negative")
         if self.group_rate_limit < 0 or self.group_rate_window <= 0:
             raise ValueError("Group rate limit and window are invalid")
         if not 0 < self.group_rate_soft_fraction < 1:

@@ -6,6 +6,7 @@ import pytest
 from libyatzy import (
     Category,
     ErrorCode,
+    EventKind,
     GameError,
     Phase,
     PlayerKind,
@@ -73,6 +74,44 @@ def test_sorted_roll_toggle_and_reroll() -> None:
     with pytest.raises(GameError) as error:
         game.reroll(1)
     assert error.value.code is ErrorCode.NO_SELECTION
+
+
+def test_scored_event_contains_complete_dice_history_and_updated_scorecard() -> None:
+    game = solo(random_source=SequenceRandom([6, 5]))
+    game.roll(1, [1, 2, 3, 4, 5])
+    game.drain_events()
+    game.reroll(1, [4])
+    game.drain_events()
+    game.reroll(1, [4])
+    game.drain_events()
+    game.score(1, Category.SMALL_STRAIGHT)
+
+    scored = next(
+        event for event in game.drain_events() if event.kind is EventKind.TURN_SCORED
+    )
+    assert scored.data["dice_history"] == [
+        [1, 2, 3, 4, 5],
+        [1, 2, 3, 4, 6],
+        [1, 2, 3, 4, 5],
+    ]
+    assert scored.data["scorecard"]["scores"][Category.SMALL_STRAIGHT.value] == 15
+    assert game.dice_history == []
+
+
+def test_version_one_save_restores_current_hand_as_dice_history() -> None:
+    game = solo()
+    game.roll(1, [1, 2, 3, 4, 5])
+    data = game.serialize()
+    data["schema_version"] = 1
+    del data["dice_history"]
+
+    restored = YatzyGame.deserialize(data)
+    assert restored.dice_history == [(1, 2, 3, 4, 5)]
+    restored.score(1, Category.SMALL_STRAIGHT)
+    scored = next(
+        event for event in restored.drain_events() if event.kind is EventKind.TURN_SCORED
+    )
+    assert scored.data["dice_history"] == [[1, 2, 3, 4, 5]]
 
 
 def test_duplicate_and_out_of_range_dice_are_rejected_without_mutation() -> None:
@@ -225,5 +264,9 @@ def test_deserialization_rejects_inconsistent_state() -> None:
         YatzyGame.deserialize(data)
     data = game.serialize()
     data["players"].append(data["players"][0])
+    with pytest.raises(ValueError):
+        YatzyGame.deserialize(data)
+    data = game.serialize()
+    data["dice_history"] = [[1, 2, 3, 4, 5]]
     with pytest.raises(ValueError):
         YatzyGame.deserialize(data)

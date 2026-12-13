@@ -83,7 +83,7 @@ Production defaults to `SecureRandomSource`, based on `secrets`, and `time.time`
 
 ## Events
 
-The engine records `GameEvent` values for game creation, joins, starts, turns, rolls, scoring, departures, ownership changes, and game completion. `drain_events()` returns and clears the queue.
+The engine records `GameEvent` values for game creation, joins, starts, turns, rolls, scoring, departures, ownership changes, and game completion. `TURN_SCORED` includes the complete dice history and the player's updated scorecard for persistent turn summaries. `drain_events()` returns and clears the queue.
 
 The bot projects and persists notices before serializing the game in the same transaction. Other integrations should follow the same rule: once events are drained, the integration owns their delivery or storage.
 
@@ -96,6 +96,8 @@ payload = game.to_json()
 restored = YatzyGame.from_json(payload, random_source=my_random_source)
 ```
 
-Saved state includes the schema version, variant, owner, players and scorecards, current turn, round, hand, selected dice, reroll counts, activity timing, and undrained events. Deserialization validates these invariants and rejects unsupported schema versions.
+Saved state includes the schema version, variant, owner, players and scorecards, current turn, round, hand, dice history, selected dice, reroll counts, activity timing, and undrained events. Deserialization validates these invariants and rejects unsupported schema versions.
+
+`SCHEMA_VERSION` is 2. Version 1 saves remain supported: when their absent dice history is restored, the current hand becomes the sole known state. Saving the restored game upgrades it to version 2.
 
 Random sources and clocks must be injected again after loading. Consumers should treat `SCHEMA_VERSION` as a compatibility contract and test both old supported fixtures and new round trips whenever the format evolves.

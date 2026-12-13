@@ -27,6 +27,7 @@ All configuration comes from environment variables in `yatzybot/config.py`.
 | `YATZYBOT_DB_PATH` | `yatzybot.db` | SQLite file path; parent directories are created automatically |
 | `YATZYBOT_TIMEOUT` | `1800` | Positive seconds before non-owners may manage an inactive game |
 | `YATZYBOT_MAX_BOTS` | `5` | Computer players per lobby, from 0 through 999 |
+| `YATZYBOT_BOT_ACTION_DELAY` | `5` | Non-negative pause in seconds after every computer action; 0 disables the pause |
 | `YATZYBOT_GROUP_RATE_LIMIT` | `20` | Non-negative content-message limit per group window; 0 disables the group window |
 | `YATZYBOT_GROUP_RATE_WINDOW` | `60` | Positive group sliding-window duration in seconds |
 | `YATZYBOT_GROUP_RATE_SOFT_FRACTION` | `0.5` | Window utilization where progressive delay starts; strictly between 0 and 1 |
