@@ -13,6 +13,7 @@ from .catalog import (
     CATEGORY_ICONS,
     DICE_FACES,
     category_label,
+    final_place_label,
     place_label,
     points_label,
     variant_label,
@@ -580,9 +581,17 @@ class PanelRenderer:
             if cancelled
             else tr.gettext("🏁 <b>Final scores</b>")
         ]
-        for standing in game.standings:
+        standings = game.standings
+        scores = [standing.score for standing in standings]
+        for standing in standings:
+            marker = final_place_label(
+                standing.place,
+                len(standings),
+                lowest=standing.score == min(scores, default=0),
+                all_tied=len(set(scores)) <= 1,
+            )
             lines.append(
-                f"{place_label(standing.place)} {self._name(snapshot, standing.player_id)}"
+                f"{marker} {self._name(snapshot, standing.player_id)}"
                 f" · {points_label(standing.score, tr)}"
             )
         rows = [

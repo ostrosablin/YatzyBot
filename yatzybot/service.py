@@ -235,6 +235,17 @@ class GameService:
         view.player_id = game.current_player.player_id if game.phase.active else None
         return view
 
+    @staticmethod
+    def _apply_automatic_move(game: YatzyGame) -> Notice | None:
+        if game.phase is not Phase.AWAITING_ACTION or game.can_reroll():
+            return None
+        options = game.score_options(game.current_player.player_id)
+        if len(options) != 1:
+            return None
+        option = options[0]
+        game.score(game.current_player.player_id, option.category)
+        return Notice("automatic_move", {"category": option.category.value})
+
     async def _execute(
         self,
         chat_id: int,
@@ -283,6 +294,9 @@ class GameService:
                     record.revision,
                     errors=[error.notice],
                 )
+            automatic_move = self._apply_automatic_move(game)
+            if automatic_move is not None:
+                replace = True
             for player in game.players:
                 if player.kind is PlayerKind.BOT:
                     await upsert_user(
@@ -293,6 +307,8 @@ class GameService:
                         ),
                     )
             notices = project_events(game.drain_events())
+            if automatic_move is not None:
+                notices.insert(0, automatic_move)
             record.engine_data = game.serialize()
             record.lifecycle = self._lifecycle(game.phase)
             record.revision += 1
@@ -551,7 +567,13 @@ class GameService:
                 )
             panel.desired_revision += 1
             await save_panel(connection, panel)
-            return ActionOutcome(True, record.game_id, record.revision, True)
+            return ActionOutcome(
+                True,
+                record.game_id,
+                record.revision,
+                True,
+                replace=action == "refresh",
+            )
 
     @staticmethod
     def _apply_navigation(

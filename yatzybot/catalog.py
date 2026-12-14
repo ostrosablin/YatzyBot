@@ -89,5 +89,19 @@ def place_label(place: int) -> str:
     return {1: "🥇", 2: "🥈", 3: "🥉"}.get(place, f"{place}.")
 
 
+def final_place_label(
+    place: int,
+    player_count: int,
+    *,
+    lowest: bool = False,
+    all_tied: bool = False,
+) -> str:
+    if player_count > 1 and lowest and not all_tied:
+        return "🍭"
+    if player_count >= 4 and place > 3:
+        return "🍭"
+    return place_label(place)
+
+
 def points_label(points: int, translator: Translator) -> str:
     return translator.ngettext("{n} point", "{n} points", points)

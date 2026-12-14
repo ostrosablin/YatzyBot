@@ -10,7 +10,7 @@ from libyatzyai import Difficulty
 from yatzybot.catalog import CATEGORY_ICONS
 from yatzybot.i18n import Localizer
 from yatzybot.keyboards import Action, GameCallback
-from yatzybot.models import PlayerIdentity
+from yatzybot.models import Lifecycle, PlayerIdentity
 from yatzybot.scorecard_view import display_width
 from yatzybot.screens import PanelRenderer
 from yatzybot.service import GameService
@@ -282,6 +282,7 @@ async def test_scorecard_is_single_player_aligned_monospace_text(
     assert snapshot
     snapshot.game.current_player.scorecard.scores[Category.ONES] = 3
     snapshot.game.current_player.scorecard.scores[Category.SIXES] = 30
+    snapshot.game.current_player.scorecard.scores[Category.CHANCE] = 17
     rendered = renderer().render(snapshot)
     assert "Alice" in rendered.text
     assert "<pre>" in rendered.text and "<code>" not in rendered.text
@@ -296,13 +297,56 @@ async def test_scorecard_is_single_player_aligned_monospace_text(
     )
     assert "🔼 Upper section" in table
     lines = table.splitlines()
-    assert lines[lines.index("🔽 Lower section") - 1] == ""
+    upper = next(line for line in lines if "Upper section" in line)
+    assert upper.endswith("33/84 (+5)")
+    assert lines[-1].startswith("🔽 Lower section")
+    assert lines[-1].endswith("17")
     ones = next(line for line in lines if "Ones" in line)
     twos = next(line for line in lines if "Twos" in line)
     sixes = next(line for line in lines if "Sixes" in line)
     assert ones.endswith("3") and twos.endswith("—") and sixes.endswith("30")
     assert display_width(ones) == display_width(twos) == display_width(sixes)
     assert ones.rindex("3") == sixes.rindex("30") + 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("player_count", "markers"),
+    [
+        (1, ["🥇"]),
+        (2, ["🥇", "🍭"]),
+        (3, ["🥇", "🥈", "🍭"]),
+        (4, ["🥇", "🥈", "🥉", "🍭"]),
+        (5, ["🥇", "🥈", "🥉", "🍭", "🍭"]),
+    ],
+)
+async def test_final_score_markers_for_every_player_count(
+    service: GameService,
+    alice: PlayerIdentity,
+    player_count: int,
+    markers: list[str],
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    assert created.game_id is not None
+    revision = created.revision
+    for user_id in range(2, player_count + 1):
+        joined = await service.join(
+            42,
+            PlayerIdentity(user_id, f"Player {user_id}"),
+            created.game_id,
+            revision,
+        )
+        assert joined.ok
+        revision = joined.revision
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot
+    snapshot.game.phase = Phase.FINISHED
+    snapshot.record.lifecycle = Lifecycle.FINISHED
+    for index, player in enumerate(snapshot.game.players):
+        player.scorecard.scores[Category.CHANCE] = 50 - index * 10
+    rendered = renderer().render(snapshot)
+    result_lines = rendered.text.splitlines()[1:]
+    assert [line.split(" ", 1)[0] for line in result_lines] == markers
 
 
 @pytest.mark.asyncio

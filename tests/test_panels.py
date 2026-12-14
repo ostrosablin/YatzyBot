@@ -116,6 +116,32 @@ async def test_dice_and_navigation_edit_in_place_without_dice_messages(
 
 
 @pytest.mark.asyncio
+async def test_refresh_replaces_unchanged_panel(
+    service: GameService, alice: PlayerIdentity
+) -> None:
+    bot = make_bot()
+    panels = manager(bot, service)
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    assert created.game_id is not None
+    await panels.publish_and_deliver(created)
+    panel = await get_panel(service.database.connection, created.game_id)
+    assert panel and panel.message_id is not None
+    original_id = panel.message_id
+    sends = bot.send_message.await_count
+
+    refreshed = await service.navigate(42, alice, created.game_id, "refresh")
+    assert refreshed.ok and refreshed.replace
+    await panels.publish_and_deliver(refreshed, origin_message_id=original_id)
+
+    assert bot.send_message.await_count == sends + 1
+    bot.edit_message_text.assert_not_awaited()
+    bot.delete_message.assert_awaited_once_with(42, original_id)
+    panel = await get_panel(service.database.connection, created.game_id)
+    assert panel and panel.message_id not in (None, original_id)
+    assert panel.rendered_revision == panel.desired_revision
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("locale", ["en", "ru"])
 async def test_scored_notice_contains_dice_history_and_scorecard(
     database: Database,

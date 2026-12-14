@@ -5,7 +5,13 @@ from typing import Iterable
 
 from libyatzy import EventKind, GameEvent, Scorecard, Variant
 
-from .catalog import DICE_FACES, category_label, place_label, points_label
+from .catalog import (
+    DICE_FACES,
+    category_label,
+    final_place_label,
+    place_label,
+    points_label,
+)
 from .i18n import N_, Translator
 from .models import Notice
 from .scorecard_view import render_scorecard
@@ -47,6 +53,15 @@ def render_notice(
         order = " → ".join(_name(user_id, names) for user_id in args["turn_order"])
         return translator.gettext(
             "🚀 <b>Game started!</b>\nTurn order: {order}", order=order
+        )
+    if kind == "automatic_move":
+        from libyatzy import Category
+
+        category = category_label(Category(args["category"]), translator, variant)
+        return translator.gettext(
+            "ℹ️ No rerolls left and only one valid move. "
+            "<b>{category}</b> was scored automatically.",
+            category=escape(category),
         )
     if kind == EventKind.TURN_SCORED.value:
         from libyatzy import Category
@@ -105,9 +120,17 @@ def render_notice(
         if args.get("cancelled"):
             return translator.gettext("❌ Game cancelled.")
         lines = [translator.gettext("🏁 <b>Final scores</b>")]
-        for standing in args.get("standings", []):
+        standings = args.get("standings", [])
+        scores = [standing["score"] for standing in standings]
+        for standing in standings:
+            marker = final_place_label(
+                standing["place"],
+                len(standings),
+                lowest=standing["score"] == min(scores, default=0),
+                all_tied=len(set(scores)) <= 1,
+            )
             lines.append(
-                f"{place_label(standing['place'])} "
+                f"{marker} "
                 f"{_name(standing['player_id'], names)} · "
                 f"{points_label(standing['score'], translator)}"
             )

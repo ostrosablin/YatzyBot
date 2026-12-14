@@ -53,14 +53,24 @@ def render_scorecard(
     }
     upper_label = "🔼 " + translator.gettext("Upper section")
     upper_value = f"{scorecard.upper_total}/{scorecard.upper_bonus_target}"
-    label_width = max(display_width(label) for label in (*labels.values(), upper_label))
-    value_width = max(len(value) for value in (*values.values(), upper_value))
+    if scorecard.upper_bonus_remaining and not scorecard.upper_bonus_lost:
+        delta = scorecard.expected_upper_delta
+        if delta:
+            upper_value += f" ({delta:+})"
+    lower_label = "🔽 " + translator.gettext("Lower section")
+    lower_value = str(scorecard.lower_total)
+    label_width = max(
+        display_width(label) for label in (*labels.values(), upper_label, lower_label)
+    )
+    value_width = max(
+        len(value) for value in (*values.values(), upper_value, lower_value)
+    )
     lines: list[str] = []
     for category in scorecard.scores:
         if category == Category.PAIR or (
             variant.yahtzee and category == Category.THREE_OF_A_KIND
         ):
-            lines.extend(("", "🔽 " + translator.gettext("Lower section")))
+            lines.append("")
         lines.append(
             _format_row(labels[category], values[category], label_width, value_width)
         )
@@ -78,6 +88,7 @@ def render_scorecard(
                     amount=upper_bonus_value(variant),
                 )
             lines.append(status)
+    lines.append(_format_row(lower_label, lower_value, label_width, value_width))
     output = [f"<pre>{escape(chr(10).join(lines))}</pre>"]
     if variant.yahtzee:
         output.append(

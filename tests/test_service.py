@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from libyatzy import Category, Phase, PlayerKind, Variant
 from yatzybot.db import Database
+from yatzybot.events import render_notice
 from yatzybot.models import Lifecycle, PlayerIdentity, Screen
 from yatzybot.repository import get_active_game, get_pending_outbox
 from yatzybot.service import GameService
@@ -112,6 +113,77 @@ async def test_solo_game_can_finish_and_be_replaced(
     assert await service.active_snapshot(42) is None
     recreated = await service.create_lobby(42, alice, Variant.YAHTZEE)
     assert recreated.ok and recreated.game_id != game_id
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("locale", ["en", "ru"])
+async def test_forced_move_is_automatic_after_last_reroll(
+    service: GameService, alice: PlayerIdentity, locale: str
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.FORCED_YATZY)
+    assert created.game_id is not None
+    await service.set_chat_language(42, locale, created.game_id)
+    started = await service.start(42, alice, created.game_id, created.revision)
+    rolled = await service.roll(
+        42, alice, created.game_id, started.revision, [1, 2, 3, 4, 5]
+    )
+    selected = await service.select_all(42, alice, created.game_id, rolled.revision)
+    rerolled = await service.reroll(42, alice, created.game_id, selected.revision)
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot and snapshot.game.phase is Phase.AWAITING_ACTION
+    assert snapshot.game.players[0].scorecard.filled_count == 0
+
+    selected = await service.select_all(42, alice, created.game_id, rerolled.revision)
+    automatic = await service.reroll(42, alice, created.game_id, selected.revision)
+
+    assert automatic.ok and automatic.replace
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot and snapshot.game.phase is Phase.AWAITING_ROLL
+    assert snapshot.game.players[0].scorecard.filled_count == 1
+    pending = await get_pending_outbox(service.database.connection, created.game_id)
+    notices = pending[-1].notices
+    assert [notice.kind for notice in notices[:2]] == [
+        "automatic_move",
+        "turn_scored",
+    ]
+    message = render_notice(
+        notices[0],
+        service.localizer.translator(locale),
+        snapshot.names,
+        Variant.FORCED_YATZY,
+    )
+    expected = {
+        "en": "only one valid move",
+        "ru": "только один ход",
+    }[locale]
+    assert expected in message
+    assert "automatically" in message if locale == "en" else "автоматически" in message
+
+
+@pytest.mark.asyncio
+async def test_last_reroll_does_not_auto_score_when_multiple_moves_remain(
+    service: GameService, alice: PlayerIdentity
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    assert created.game_id is not None
+    started = await service.start(42, alice, created.game_id, created.revision)
+    rolled = await service.roll(
+        42, alice, created.game_id, started.revision, [1, 2, 3, 4, 5]
+    )
+    revision = rolled.revision
+    for _ in range(2):
+        selected = await service.select_all(42, alice, created.game_id, revision)
+        rerolled = await service.reroll(42, alice, created.game_id, selected.revision)
+        revision = rerolled.revision
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot and snapshot.game.phase is Phase.AWAITING_ACTION
+    assert snapshot.game.players[0].scorecard.filled_count == 0
+    pending = await get_pending_outbox(service.database.connection, created.game_id)
+    assert all(
+        notice.kind != "automatic_move"
+        for item in pending
+        for notice in item.notices
+    )
 
 
 @pytest.mark.asyncio

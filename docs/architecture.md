@@ -48,7 +48,7 @@ The callback's revision must match the stored game revision. A successful mutati
 
 ## Transactional game service
 
-`GameService` deserializes the engine, applies one operation, and saves the resulting state. Its main mutation path, `_execute()`, performs these writes in one `Database.transaction()`:
+`GameService` deserializes the engine, applies the requested operation, and saves the resulting state. After a roll or reroll, it automatically scores the category when no rerolls remain and exactly one scoring option is available. The automatic-move explanation and scoring result share the same transaction and outbox entry. Its main mutation path, `_execute()`, performs these writes in one `Database.transaction()`:
 
 - updated engine JSON and lifecycle;
 - incremented game revision;
@@ -77,7 +77,7 @@ A partial unique index permits only one lobby or active game per chat. Finished 
 
 `PanelRenderer` converts a `Snapshot` into HTML text and an inline keyboard. `UiState` stores navigation such as the current screen, page, scorecard player, and confirmation target.
 
-`PanelManager` compares desired and rendered revisions and hashes rendered content to avoid redundant edits. Depending on the operation, it edits an existing panel or sends a replacement and deletes superseded messages. If a panel was deleted or cannot be edited, it sends a new one. `/status` forces recovery of the current panel.
+`PanelManager` compares desired and rendered revisions and hashes rendered content to avoid redundant edits. Depending on the operation, it edits an existing panel or sends a replacement and deletes superseded messages. Refresh always sends a replacement, even when the content is unchanged. If a panel was deleted or cannot be edited, it sends a new one. `/status` forces recovery of the current panel.
 
 ## Event projection and outbox delivery
 
