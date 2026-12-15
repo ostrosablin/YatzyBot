@@ -10,6 +10,9 @@ from libyatzy.rules import UPPER_CATEGORIES, max_category_score, upper_bonus_val
 from .dice import category_statistics
 
 
+_MAXI_FUTURE_REROLLS = 5
+
+
 @dataclass(frozen=True, slots=True)
 class Projection:
     mean: float
@@ -20,7 +23,16 @@ class Projection:
 def _open_category_projection(
     variant: Variant, categories: tuple[Category, ...]
 ) -> Projection:
-    statistics = [category_statistics(variant, category) for category in categories]
+    statistics = [
+        category_statistics(
+            variant,
+            category,
+            _MAXI_FUTURE_REROLLS
+            if variant is Variant.MAXI_YATZY and category not in UPPER_CATEGORIES
+            else 2,
+        )
+        for category in categories
+    ]
     return Projection(
         sum(item.mean for item in statistics),
         sum(item.variance for item in statistics),
@@ -132,6 +144,18 @@ class PositionEvaluator:
         bonus_already = bonus_value if upper_total >= self.bonus_target else 0
         upper_open = tuple(category for category in categories if category in UPPER_CATEGORIES)
         upper_future = _open_category_projection(self.variant, upper_open)
+        upper_dice_target = self.bonus_target // 21
+        upper_target = sum(
+            max_category_score(category, self.variant)
+            // self.variant.dice_count
+            * upper_dice_target
+            for category in upper_open
+        )
+        upper_expectation = (
+            upper_future.mean
+            if self.variant.forced or self.variant.yahtzee
+            else upper_target
+        )
         achievable = upper_total + _open_category_maximum(self.variant, upper_open)
         if bonus_already:
             bonus_probability = 1.0
@@ -140,7 +164,7 @@ class PositionEvaluator:
         else:
             bonus_probability = _normal_probability(
                 upper_total
-                + upper_future.mean
+                + upper_expectation
                 - self.bonus_target
                 + 0.5,
                 upper_future.variance,

@@ -5,8 +5,9 @@ from html import escape
 from typing import Sequence, TypeVar
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from libyatzy import Category, Phase, PlayerKind, ScoreOption, Variant
+from libyatzy import Category, Phase, PlayerKind, ScoreOption, Variant, YatzyGame
 from libyatzy.rules import categories_for, max_category_score
+from libyatzyai import PositionEvaluator
 
 from .bot_players import ACTIVE_DIFFICULTIES, difficulty_label
 from .catalog import (
@@ -47,15 +48,19 @@ def _score_ratio(option: ScoreOption, variant: Variant) -> float:
 
 
 def _rank_score_options(
-    options: Sequence[ScoreOption], variant: Variant
+    options: Sequence[ScoreOption], game: YatzyGame
 ) -> list[ScoreOption]:
     order = {
-        category: index for index, category in enumerate(categories_for(variant))
+        category: index
+        for index, category in enumerate(categories_for(game.variant))
     }
+    player = game.current_player
+    evaluator = PositionEvaluator(game, player.player_id)
+    base_rerolls = game.remaining_base_rerolls
     return sorted(
         options,
         key=lambda option: (
-            -_score_ratio(option, variant),
+            -evaluator.score_equity(option, base_rerolls, player.saved_rerolls),
             -option.total,
             order[option.category],
         ),
@@ -332,7 +337,7 @@ class PanelRenderer:
             else:
                 body += "\n" + tr.gettext("No rerolls left — choose a scoring category.")
             options = _rank_score_options(
-                current.scorecard.score_options(game.hand), game.variant
+                current.scorecard.score_options(game.hand), game
             )
             if options:
                 best = options[0]
@@ -391,9 +396,15 @@ class PanelRenderer:
             turn = "🔂 " if game.phase.active and game.current_player is player else ""
             inactive = "" if player.active else " · 🚪"
             score_text = "" if lobby else f" · {points_label(score, tr)}"
+            saved_text = (
+                f" · 🔁 {player.saved_rerolls}"
+                if game.variant.maxi and not lobby
+                else ""
+            )
             prefix = f"{turn}{marker} " if marker else turn
             lines.append(
-                f"{prefix}{self._name(snapshot, player_id)}{score_text}{inactive}"
+                f"{prefix}{self._name(snapshot, player_id)}"
+                f"{score_text}{saved_text}{inactive}"
             )
             row = [
                 callback_button(
@@ -451,7 +462,7 @@ class PanelRenderer:
         record = snapshot.record
         assert game.hand is not None
         options = _rank_score_options(
-            game.current_player.scorecard.score_options(game.hand), game.variant
+            game.current_player.scorecard.score_options(game.hand), game
         )
         page_options, page, pages = _paginate(options, snapshot.panel.view.page, 8)
         body = self._variant_header(snapshot) + "\n" + tr.gettext(

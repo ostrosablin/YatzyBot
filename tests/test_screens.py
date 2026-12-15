@@ -184,7 +184,7 @@ async def test_dice_keyboard_is_sorted_emoji_only_and_marks_selection(
 
 
 @pytest.mark.asyncio
-async def test_best_move_uses_category_ratio_and_gets_a_direct_button(
+async def test_best_move_values_upper_bonus_and_gets_a_direct_button(
     service: GameService, alice: PlayerIdentity
 ) -> None:
     created = await service.create_lobby(42, alice, Variant.YATZY)
@@ -196,7 +196,7 @@ async def test_best_move_uses_category_ratio_and_gets_a_direct_button(
     snapshot = await service.snapshot(created.game_id)
     assert snapshot
     rendered = renderer().render(snapshot)
-    assert "Best available: Four of a kind · 24 points" in rendered.text
+    assert "Best available: Sixes · 24 points" in rendered.text
     assert "Best available: Chance" not in rendered.text
     rows = rendered.reply_markup.inline_keyboard
     scoring_row = next(
@@ -209,15 +209,40 @@ async def test_best_move_uses_category_ratio_and_gets_a_direct_button(
         )
     )
     best_button = rows[scoring_row + 1][0]
-    assert best_button.text == "⭐ Best move: Four of a kind · 24 points"
+    assert best_button.text == "⭐ Best move: Sixes · 24 points"
     assert best_button.callback_data is not None
     best_callback = GameCallback.unpack(best_button.callback_data)
     assert best_callback.action == Action.SCORE.value
-    assert best_callback.value == Category.FOUR_OF_A_KIND.value
+    assert best_callback.value == Category.SIXES.value
 
 
 @pytest.mark.asyncio
-async def test_equal_ratios_use_absolute_points_and_weak_move_has_no_button(
+async def test_best_move_prefers_full_house_over_max_ratio_pair(
+    service: GameService, alice: PlayerIdentity
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.YATZY)
+    started = await service.start(42, alice, created.game_id, created.revision)
+    rolled = await service.roll(
+        42, alice, created.game_id, started.revision, [4, 4, 6, 6, 6]
+    )
+    assert rolled.ok
+
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot
+    rendered = renderer().render(snapshot)
+
+    assert "Best available: Full house · 26 points" in rendered.text
+    assert "Best available: One pair" not in rendered.text
+    best = next(
+        item
+        for item in callbacks(rendered.reply_markup)
+        if item.action == Action.SCORE.value
+    )
+    assert best.value == Category.FULL_HOUSE.value
+
+
+@pytest.mark.asyncio
+async def test_weak_move_has_no_button_and_does_not_default_to_chance(
     service: GameService, alice: PlayerIdentity
 ) -> None:
     created = await service.create_lobby(42, alice, Variant.YATZY)
@@ -228,7 +253,8 @@ async def test_equal_ratios_use_absolute_points_and_weak_move_has_no_button(
     snapshot = await service.snapshot(created.game_id)
     assert snapshot
     rendered = renderer().render(snapshot)
-    assert "Best available: Chance · 12 points" in rendered.text
+    assert "Best available: Ones · 2 points" in rendered.text
+    assert "Best available: Chance" not in rendered.text
     assert not any(
         item.action == Action.SCORE.value for item in callbacks(rendered.reply_markup)
     )
@@ -269,6 +295,24 @@ async def test_maxi_has_six_dice_and_paginated_scoring(
     assert snapshot
     rendered = renderer().render(snapshot)
     assert any(len(row) == 6 for row in rendered.reply_markup.inline_keyboard)
+
+
+@pytest.mark.asyncio
+async def test_players_and_scores_show_saved_rerolls_for_maxi(
+    service: GameService, alice: PlayerIdentity
+) -> None:
+    created = await service.create_lobby(42, alice, Variant.MAXI_YATZY)
+    assert created.game_id is not None
+    started = await service.start(42, alice, created.game_id, created.revision)
+    assert started.ok
+    await service.navigate(42, alice, created.game_id, "scores")
+    snapshot = await service.snapshot(created.game_id)
+    assert snapshot
+    snapshot.game.current_player.saved_rerolls = 7
+
+    rendered = renderer().render(snapshot)
+
+    assert "Alice · 0 points · 🔁 7" in rendered.text
 
 
 @pytest.mark.asyncio

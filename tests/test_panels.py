@@ -10,8 +10,9 @@ from aiogram.methods import EditMessageText, SendMessage
 from aiogram.types import Chat, Message
 from libyatzy import Category, Variant
 from yatzybot.db import Database
+from yatzybot.events import render_notice
 from yatzybot.i18n import Localizer
-from yatzybot.models import ActionOutcome, Lifecycle, PlayerIdentity
+from yatzybot.models import ActionOutcome, Lifecycle, Notice, PlayerIdentity
 from yatzybot.panels import PanelManager
 from yatzybot.repository import (
     get_panel,
@@ -83,6 +84,55 @@ async def test_join_notice_precedes_replacement_panel(
     panel = await get_panel(service.database.connection, created.game_id)
     assert panel and panel.message_id == 3
     assert panel.rendered_revision == panel.desired_revision
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("locale", ["en", "ru"])
+async def test_turn_order_notice_shows_rolls_ties_and_each_position(
+    database: Database,
+    alice: PlayerIdentity,
+    bob: PlayerIdentity,
+    carol: PlayerIdentity,
+    locale: str,
+) -> None:
+    service = GameService(
+        database, random_source=SequenceRandom([2, 6, 6, 4, 4, 5, 6, 1, 2])
+    )
+    created = await service.create_lobby(-100, alice, Variant.YATZY)
+    assert created.game_id is not None
+    await service.set_chat_language(-100, locale, created.game_id)
+    joined = await service.join(-100, bob, created.game_id, created.revision)
+    joined = await service.join(-100, carol, created.game_id, joined.revision)
+    started = await service.start(-100, alice, created.game_id, joined.revision)
+    assert started.ok
+
+    pending = await get_pending_outbox(service.database.connection, created.game_id)
+    notice = next(
+        notice
+        for item in pending
+        for notice in item.notices
+        if notice.kind == "game_started"
+    )
+    names = {1: "Alice", 2: "Bob", 3: "Carol"}
+    message = render_notice(
+        notice, service.localizer.translator(locale), names, Variant.YATZY
+    )
+
+    assert "Alice: 2️⃣ · Bob: 6️⃣ · Carol: 6️⃣" in message
+    assert "Bob: 4️⃣ · Carol: 4️⃣" in message
+    assert "Bob: 5️⃣ · Carol: 6️⃣" in message
+    assert "Alice: 1️⃣ · Bob: 2️⃣" in message
+    expected_tie = {
+        "en": "Tie: Bob, Carol. They roll again.",
+        "ru": "Ничья: Bob, Carol. Они бросают снова.",
+    }[locale]
+    assert expected_tie in message
+    expected_positions = {
+        "en": ["Carol takes position 1", "Bob takes position 2", "Alice takes the last position"],
+        "ru": ["Carol занимает позицию 1", "Bob занимает позицию 2", "Alice занимает последнюю позицию"],
+    }[locale]
+    assert all(expected in message for expected in expected_positions)
+    assert "Carol → Bob → Alice" in message
 
 
 @pytest.mark.asyncio
@@ -175,6 +225,33 @@ async def test_scored_notice_contains_dice_history_and_scorecard(
     assert "<pre>" in notice and "</pre>" in notice
     assert {"en": "Chance", "ru": "Шанс"}[locale] in notice
     assert {"en": "Total", "ru": "Общая сумма"}[locale] in notice
+
+
+@pytest.mark.parametrize("locale", ["en", "ru"])
+def test_maxi_scored_notice_contains_saved_reroll_total_and_delta(
+    locale: str,
+) -> None:
+    notice = Notice(
+        "turn_scored",
+        {
+            "player_id": 1,
+            "category": Category.TWOS.value,
+            "score": 4,
+            "saved_rerolls": 1,
+            "saved_reroll_delta": -1,
+        },
+    )
+    message = render_notice(
+        notice,
+        Localizer().translator(locale),
+        {1: "Alice"},
+        Variant.MAXI_YATZY,
+    )
+    expected = {
+        "en": "🔁 Saved reroll: 1 (-1)",
+        "ru": "🔁 Сохранён 1 переброс (-1)",
+    }[locale]
+    assert expected in message
 
 
 def test_outbox_chunks_do_not_split_monospace_blocks() -> None:

@@ -60,7 +60,7 @@ Telegram bot IDs encode difficulty and a sequence number as negative integers. `
 
 `dice_space(dice_count)` enumerates sorted, non-distinct hands and keeper multisets. It also stores each hand's exact probability weight, accounting for the number of ordered permutations. The cache has separate five- and six-dice spaces.
 
-`category_statistics(variant, category)` performs optimal current-turn score maximization over the initial roll and two rerolls, returning mean and variance. These statistics support projections of unfilled categories; they do not represent a solved full-game strategy.
+`category_statistics(variant, category, rerolls=2)` performs optimal current-turn score maximization over the initial roll and a configurable number of rerolls, returning mean and variance. These statistics support projections of unfilled categories; they do not represent a solved full-game strategy. Regular Maxi Yatzy lower-category projections use five rerolls to account for the reroll bank, while upper-category variance retains the regular two-reroll model.
 
 ## Turn planning
 
@@ -78,12 +78,14 @@ The planner caches score options, score equity, and keeper-layer values for one 
 
 `PositionEvaluator` projects the current player and opponents using open-category means and variances. It also accounts for:
 
-- probability and value of the upper bonus;
+- probability and value of the upper bonus, projected at the per-category pace required by the bonus target in regular Yatzy and Maxi Yatzy;
 - saved Maxi Yatzy rerolls;
 - correlation among selected Maxi categories;
 - possible additional Yahtzee bonuses.
 
 In solo play, equity is projected mean score. Against opponents, it estimates expected match points from pairwise normal approximations, with a small score-based fallback for nearly lost positions. This makes reroll and scoring decisions sensitive to opponent position without searching the remaining full game.
+
+The Telegram quick scoring recommendation ranks legal scoring options with the same position evaluator. It therefore accounts for category opportunity cost, upper-section bonuses, and saved rerolls instead of relying on immediate points or the percentage of a category's maximum alone.
 
 ## Bot integration
 

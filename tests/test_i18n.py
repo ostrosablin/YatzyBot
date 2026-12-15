@@ -6,8 +6,10 @@ from string import Formatter
 from babel.messages.pofile import read_po
 from libyatzy import Category, Variant
 from yatzybot.catalog import category_label, points_label, variant_label
+from yatzybot.events import render_error
 from yatzybot.help import help_pages
 from yatzybot.i18n import Localizer, normalize_locale
+from yatzybot.models import Notice
 
 
 ROOT = Path(__file__).parent.parent
@@ -58,6 +60,19 @@ def test_russian_plurals_cover_one_few_many_and_eleven() -> None:
         2,
     )
     assert "2 минуты" in timeout
+
+
+def test_owner_timeout_uses_adaptive_minutes_and_hours() -> None:
+    cases = (
+        (3599, "60 minutes", "60 минут"),
+        (3600, "1 hour", "1 час"),
+        (86400, "24 hours", "24 часа"),
+        (90061, "26 hours", "26 часов"),
+    )
+    for seconds, english, russian in cases:
+        notice = Notice("owner_only", {"seconds": seconds})
+        assert english in render_error(notice, Localizer().translator("en"))
+        assert russian in render_error(notice, Localizer().translator("ru"))
 
 
 def test_dynamic_category_and_variant_labels_are_translated() -> None:

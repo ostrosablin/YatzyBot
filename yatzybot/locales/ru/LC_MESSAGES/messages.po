@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: YatzyBot 1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 10:33+0000\n"
+"POT-Creation-Date: 2026-12-15 18:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -143,12 +143,36 @@ msgstr[0] "{n} очко"
 msgstr[1] "{n} очка"
 msgstr[2] "{n} очков"
 
-#: yatzybot/events.py:50
+#: yatzybot/events.py:46
+msgid "🎲 Turn-order rolls:"
+msgstr "🎲 Броски для определения порядка хода:"
+
+#: yatzybot/events.py:52
+#, python-brace-format
+msgid "Position {position}:"
+msgstr "Позиция {position}:"
+
+#: yatzybot/events.py:67
+#, python-brace-format
+msgid "🤝 Tie: {players}. They roll again."
+msgstr "🤝 Ничья: {players}. Они бросают снова."
+
+#: yatzybot/events.py:73
+#, python-brace-format
+msgid "✅ {player} takes position {position}."
+msgstr "✅ {player} занимает позицию {position}."
+
+#: yatzybot/events.py:83
+#, python-brace-format
+msgid "🔚 {player} takes the last position."
+msgstr "🔚 {player} занимает последнюю позицию."
+
+#: yatzybot/events.py:100
 #, python-brace-format
 msgid "🎮 {player} joined the game."
 msgstr "🎮 {player} присоединился к игре."
 
-#: yatzybot/events.py:55
+#: yatzybot/events.py:106
 #, python-brace-format
 msgid ""
 "🚀 <b>Game started!</b>\n"
@@ -157,7 +181,7 @@ msgstr ""
 "🚀 <b>Игра началась!</b>\n"
 "Порядок ходов: {order}"
 
-#: yatzybot/events.py:62
+#: yatzybot/events.py:119
 #, python-brace-format
 msgid ""
 "ℹ️ No rerolls left and only one valid move. <b>{category}</b> was scored "
@@ -166,22 +190,22 @@ msgstr ""
 "ℹ️ Перебросов не осталось, доступен только один ход. Категория "
 "<b>{category}</b> выбрана автоматически."
 
-#: yatzybot/events.py:74
+#: yatzybot/events.py:131
 #, python-brace-format
 msgid "upper bonus +{amount}"
 msgstr "бонус верхней секции +{amount}"
 
-#: yatzybot/events.py:80
+#: yatzybot/events.py:137
 #, python-brace-format
 msgid "Yahtzee bonus +{amount}"
 msgstr "бонус Яхтзи +{amount}"
 
-#: yatzybot/events.py:85
+#: yatzybot/events.py:142
 #, python-brace-format
 msgid "💰 {player}: <b>{category}</b> · {points}{suffix}"
 msgstr "💰 {player}: <b>{category}</b> · {points}{suffix}"
 
-#: yatzybot/events.py:99
+#: yatzybot/events.py:156
 #, python-brace-format
 msgid ""
 "🎲 Dice history:\n"
@@ -190,7 +214,15 @@ msgstr ""
 "🎲 История бросков:\n"
 "{history}"
 
-#: yatzybot/events.py:105
+#: yatzybot/events.py:161 yatzybot/screens.py:299
+#, python-brace-format
+msgid "Saved reroll: {n}"
+msgid_plural "Saved rerolls: {n}"
+msgstr[0] "Сохранён {n} переброс"
+msgstr[1] "Сохранено {n} переброса"
+msgstr[2] "Сохранено {n} перебросов"
+
+#: yatzybot/events.py:170
 #, python-brace-format
 msgid ""
 "📝 Scorecard:\n"
@@ -199,92 +231,100 @@ msgstr ""
 "📝 Таблица очков:\n"
 "{scorecard}"
 
-#: yatzybot/events.py:112
+#: yatzybot/events.py:177
 #, python-brace-format
 msgid "🥾 {player} was removed from the game."
 msgstr "🥾 Игрок {player} удалён из игры."
 
-#: yatzybot/events.py:113
+#: yatzybot/events.py:178
 #, python-brace-format
 msgid "🚪 {player} left the game."
 msgstr "🚪 {player} покинул игру."
 
-#: yatzybot/events.py:116
+#: yatzybot/events.py:181
 #, python-brace-format
 msgid "👮 {player} is the new game administrator."
 msgstr "👮 {player} — новый администратор игры."
 
-#: yatzybot/events.py:121
+#: yatzybot/events.py:186
 msgid "❌ Game cancelled."
 msgstr "❌ Игра отменена."
 
-#: yatzybot/events.py:122 yatzybot/screens.py:582
+#: yatzybot/events.py:187 yatzybot/screens.py:593
 msgid "🏁 <b>Final scores</b>"
 msgstr "🏁 <b>Итоговый счёт</b>"
 
-#: yatzybot/events.py:147
+#: yatzybot/events.py:212
 msgid "This action is not available in the current phase."
 msgstr "Это действие недоступно в текущей фазе."
 
-#: yatzybot/events.py:148
+#: yatzybot/events.py:213
 msgid "You are not in this game."
 msgstr "Вы не участвуете в этой игре."
 
-#: yatzybot/events.py:149
+#: yatzybot/events.py:214
 msgid "You have already left this game."
 msgstr "Вы уже покинули эту игру."
 
-#: yatzybot/events.py:150
+#: yatzybot/events.py:215
 msgid "There is already an active game in this chat."
 msgstr "В этом чате уже есть активная игра."
 
-#: yatzybot/events.py:151
+#: yatzybot/events.py:216
 msgid "There is no active game in this chat."
 msgstr "В этом чате нет активной игры."
 
-#: yatzybot/events.py:152
+#: yatzybot/events.py:217
 msgid "You have already joined this lobby."
 msgstr "Вы уже присоединились к этому лобби."
 
-#: yatzybot/events.py:153
+#: yatzybot/events.py:218
 msgid "This panel is outdated. Use the latest one."
 msgstr "Эта панель устарела. Используйте последнюю версию."
 
-#: yatzybot/events.py:154
+#: yatzybot/events.py:219
 msgid "This action is no longer available."
 msgstr "Это действие больше недоступно."
 
-#: yatzybot/events.py:155
+#: yatzybot/events.py:220
 msgid "Select at least one die to reroll."
 msgstr "Выберите хотя бы один кубик для переброса."
 
-#: yatzybot/events.py:156
+#: yatzybot/events.py:221
 msgid "No rerolls are available. Choose a scoring category."
 msgstr "Перебросов не осталось. Выберите категорию для записи очков."
 
-#: yatzybot/events.py:157
+#: yatzybot/events.py:222
 msgid "The selected dice are invalid. Refresh the panel."
 msgstr "Выбраны недопустимые кубики. Обновите панель."
 
-#: yatzybot/events.py:158
+#: yatzybot/events.py:223
 msgid "This scoring category is no longer available."
 msgstr "Эта категория уже недоступна."
 
-#: yatzybot/events.py:159
+#: yatzybot/events.py:224
 #, python-brace-format
 msgid "This lobby allows at most {limit} computer players."
 msgstr "В этом лобби разрешено не больше {limit} компьютерных игроков."
 
-#: yatzybot/events.py:160
+#: yatzybot/events.py:225
 msgid "There are no computer players to remove."
 msgstr "В лобби нет компьютерных игроков, которых можно удалить."
 
-#: yatzybot/events.py:164
+#: yatzybot/events.py:229
 #, python-brace-format
 msgid "It is {player}'s turn now."
 msgstr "Сейчас ходит {player}."
 
-#: yatzybot/events.py:170
+#: yatzybot/events.py:237
+#, python-brace-format
+msgid "Only the administrator can do this. Retry in {n} hour."
+msgid_plural "Only the administrator can do this. Retry in {n} hours."
+msgstr[0] "Только администратор может это сделать. Повторите через {n} час."
+msgstr[1] "Только администратор может это сделать. Повторите через {n} часа."
+msgstr[2] "Только администратор может это сделать. Повторите через {n} часов."
+
+#: yatzybot/events.py:243
 #, python-brace-format
 msgid "Only the administrator can do this. Retry in {n} minute."
 msgid_plural "Only the administrator can do this. Retry in {n} minutes."
@@ -502,35 +542,35 @@ msgstr "🃏 Бонусы Яхтзи · <b>{amount}</b>"
 msgid "🏁 Total · <b>{points}</b>"
 msgstr "🏁 Общая сумма · <b>{points}</b>"
 
-#: yatzybot/screens.py:85
+#: yatzybot/screens.py:90
 msgid "🎲 Yatzy"
 msgstr "🎲 Йетзи"
 
-#: yatzybot/screens.py:86
+#: yatzybot/screens.py:91
 msgid "💎 Yahtzee"
 msgstr "💎 Яхтзи"
 
-#: yatzybot/screens.py:90
+#: yatzybot/screens.py:95
 msgid "🔀 Forced Yatzy"
 msgstr "🔀 Последовательное Йетзи"
 
-#: yatzybot/screens.py:97
+#: yatzybot/screens.py:102
 msgid "🎲 Maxi Yatzy"
 msgstr "🎲 Макси Йетзи"
 
-#: yatzybot/screens.py:104
+#: yatzybot/screens.py:109
 msgid "🔀 Forced Maxi"
 msgstr "🔀 Последовательное Макси"
 
-#: yatzybot/screens.py:110
+#: yatzybot/screens.py:115
 msgid "🌍 Language"
 msgstr "🌍 Язык"
 
-#: yatzybot/screens.py:111 yatzybot/screens.py:201 yatzybot/screens.py:603
+#: yatzybot/screens.py:116 yatzybot/screens.py:206 yatzybot/screens.py:614
 msgid "❓ Help"
 msgstr "❓ Справка"
 
-#: yatzybot/screens.py:116
+#: yatzybot/screens.py:121
 msgid ""
 "<b>🎲 YatzyBot</b>\n"
 "Choose a game. Start it in the lobby, alone or with computer players."
@@ -539,7 +579,7 @@ msgstr ""
 "Выберите игру. Начните её в лобби — в одиночку или с компьютерными "
 "игроками."
 
-#: yatzybot/screens.py:120
+#: yatzybot/screens.py:125
 msgid ""
 "<b>🎲 YatzyBot</b>\n"
 "Choose a variant to create a lobby. Players join with the panel buttons."
@@ -548,27 +588,27 @@ msgstr ""
 "Выберите вариант, чтобы создать лобби. Игроки присоединяются кнопками на "
 "панели."
 
-#: yatzybot/screens.py:137 yatzybot/screens.py:418 yatzybot/screens.py:522
+#: yatzybot/screens.py:142 yatzybot/screens.py:429 yatzybot/screens.py:533
 msgid "◀️ Back"
 msgstr "◀️ Назад"
 
-#: yatzybot/screens.py:144
+#: yatzybot/screens.py:149
 msgid "🌍 <b>Choose language</b>"
 msgstr "🌍 <b>Выберите язык</b>"
 
-#: yatzybot/screens.py:200 yatzybot/screens.py:601
+#: yatzybot/screens.py:205 yatzybot/screens.py:612
 msgid "🏆 Players & scores"
 msgstr "🏆 Игроки и очки"
 
-#: yatzybot/screens.py:208
+#: yatzybot/screens.py:213
 msgid "🚪 Leave"
 msgstr "🚪 Покинуть"
 
-#: yatzybot/screens.py:211
+#: yatzybot/screens.py:216
 msgid "❌ End game"
 msgstr "❌ Завершить игру"
 
-#: yatzybot/screens.py:235
+#: yatzybot/screens.py:240
 #, python-brace-format
 msgid ""
 "<b>Lobby · {count} players</b>\n"
@@ -583,89 +623,81 @@ msgstr ""
 "Администратор начинает игру, когда все готовы. Порядок ходов определяется"
 " бросками кубиков; при ничьей бросок повторяется."
 
-#: yatzybot/screens.py:243
+#: yatzybot/screens.py:248
 msgid "🎮 Join"
 msgstr "🎮 Присоединиться"
 
-#: yatzybot/screens.py:244
+#: yatzybot/screens.py:249
 msgid "🚀 Start"
 msgstr "🚀 Начать"
 
-#: yatzybot/screens.py:273
+#: yatzybot/screens.py:278
 #, python-brace-format
 msgid "🔂 Round {round}/{rounds} · {player}'s turn"
 msgstr "🔂 Раунд {round}/{rounds} · ходит {player}"
 
-#: yatzybot/screens.py:281
+#: yatzybot/screens.py:286
 #, python-brace-format
 msgid "🎲 Ready to roll {count} dice."
 msgstr "🎲 Можно бросать кубики. Количество: {count}."
 
-#: yatzybot/screens.py:284
+#: yatzybot/screens.py:289
 msgid "🎲 Roll dice"
 msgstr "🎲 Бросить кубики"
 
-#: yatzybot/screens.py:290
+#: yatzybot/screens.py:295
 #, python-brace-format
 msgid "Rerolls used: {used}/2"
 msgstr "Использовано перебросов: {used}/2"
 
-#: yatzybot/screens.py:294
-#, python-brace-format
-msgid "Saved reroll: {n}"
-msgid_plural "Saved rerolls: {n}"
-msgstr[0] "Сохранён {n} переброс"
-msgstr[1] "Сохранено {n} переброса"
-msgstr[2] "Сохранено {n} перебросов"
-
-#: yatzybot/screens.py:300
+#: yatzybot/screens.py:305
 msgid "Tap a die to mark it for reroll. A ✓ marks the current selection."
 msgstr "Нажимайте на кубики, чтобы отметить их для переброса. ✓ показывает выбор."
 
-#: yatzybot/screens.py:319
+#: yatzybot/screens.py:324
 #, python-brace-format
 msgid "🎲 Reroll ({count})"
 msgstr "🎲 Перебросить ({count})"
 
-#: yatzybot/screens.py:327
+#: yatzybot/screens.py:332
 msgid "*️⃣ All"
 msgstr "*️⃣ Все"
 
-#: yatzybot/screens.py:328
+#: yatzybot/screens.py:333
 msgid "❌ Clear"
 msgstr "❌ Снять выбор"
 
-#: yatzybot/screens.py:333
+#: yatzybot/screens.py:338
 msgid "No rerolls left — choose a scoring category."
 msgstr "Перебросов не осталось — выберите категорию для записи очков."
 
-#: yatzybot/screens.py:342
+#: yatzybot/screens.py:347
 #, python-brace-format
 msgid "Best available: {category} · {points}"
 msgstr "Лучший вариант: {category} · {points}"
 
-#: yatzybot/screens.py:349
+#: yatzybot/screens.py:354
 msgid "🎯 Choose scoring category"
 msgstr "🎯 Выбрать категорию"
 
-#: yatzybot/screens.py:360
+#: yatzybot/screens.py:365
 #, python-brace-format
 msgid "⭐ Best move: {category} · {points}"
 msgstr "⭐ Лучший ход: {category} · {points}"
 
-#: yatzybot/screens.py:387
+#: yatzybot/screens.py:392
 msgid "<b>🏆 Players & scores</b>"
 msgstr "<b>🏆 Игроки и очки</b>"
 
-#: yatzybot/screens.py:443
+#: yatzybot/screens.py:454
 msgid "👥 All players"
 msgstr "👥 Все игроки"
 
-#: yatzybot/screens.py:444
+#: yatzybot/screens.py:455
 msgid "◀️ Back to game"
 msgstr "◀️ Назад к игре"
 
-#: yatzybot/screens.py:458
+#: yatzybot/screens.py:469
 #, python-brace-format
 msgid ""
 "<b>🎯 Choose a scoring category</b>\n"
@@ -676,62 +708,62 @@ msgstr ""
 "🎲 {dice}\n"
 "Показанный счёт включает бонусы. Это завершит ваш ход."
 
-#: yatzybot/screens.py:465
+#: yatzybot/screens.py:476
 #, python-brace-format
 msgid "{icon} {category} · {points}"
 msgstr "{icon} {category} · {points}"
 
-#: yatzybot/screens.py:478
+#: yatzybot/screens.py:489
 msgid "◀️ Back to dice"
 msgstr "◀️ Назад к кубикам"
 
-#: yatzybot/screens.py:514
+#: yatzybot/screens.py:525
 msgid "📖 Full rules"
 msgstr "📖 Полные правила"
 
-#: yatzybot/screens.py:536
+#: yatzybot/screens.py:547
 msgid "Leave this game? Your remaining categories will be scored as zero."
 msgstr "Покинуть игру? Во всех оставшихся категориях будет записан ноль."
 
-#: yatzybot/screens.py:538
+#: yatzybot/screens.py:549
 msgid "Leave this lobby?"
 msgstr "Покинуть лобби?"
 
-#: yatzybot/screens.py:546
+#: yatzybot/screens.py:557
 msgid "End this game for everyone? This cannot be undone."
 msgstr "Завершить игру для всех? Это действие нельзя отменить."
 
-#: yatzybot/screens.py:548
+#: yatzybot/screens.py:559
 msgid "End this game? This cannot be undone."
 msgstr "Завершить игру? Это действие нельзя отменить."
 
-#: yatzybot/screens.py:551
+#: yatzybot/screens.py:562
 #, python-brace-format
 msgid "Remove {player} from the game?"
 msgstr "Удалить игрока {player} из игры?"
 
-#: yatzybot/screens.py:553
+#: yatzybot/screens.py:564
 #, python-brace-format
 msgid "Score {category} for zero points? This ends your turn."
 msgstr "Записать ноль очков в категорию «{category}»? Это завершит ваш ход."
 
-#: yatzybot/screens.py:555
+#: yatzybot/screens.py:566
 msgid "Confirm action"
 msgstr "Подтвердите действие"
 
-#: yatzybot/screens.py:567
+#: yatzybot/screens.py:578
 msgid "✅ Yes"
 msgstr "✅ Да"
 
-#: yatzybot/screens.py:568
+#: yatzybot/screens.py:579
 msgid "❌ No"
 msgstr "❌ Нет"
 
-#: yatzybot/screens.py:580
+#: yatzybot/screens.py:591
 msgid "❌ <b>Game cancelled</b>"
 msgstr "❌ <b>Игра отменена</b>"
 
-#: yatzybot/screens.py:598
+#: yatzybot/screens.py:609
 msgid "🎲 New game"
 msgstr "🎲 Новая игра"
 

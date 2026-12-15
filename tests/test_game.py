@@ -143,6 +143,11 @@ def test_maxi_unused_rerolls_are_banked_and_spent() -> None:
     game.roll(1)
     game.score(1, Category.ONES)
     assert game.current_player.saved_rerolls == 2
+    first_score = next(
+        event for event in game.drain_events() if event.kind is EventKind.TURN_SCORED
+    )
+    assert first_score.data["saved_rerolls"] == 2
+    assert first_score.data["saved_reroll_delta"] == 2
     game.roll(1)
     game.reroll(1, [0])
     game.reroll(1, [0])
@@ -150,6 +155,11 @@ def test_maxi_unused_rerolls_are_banked_and_spent() -> None:
     assert game.current_player.saved_rerolls == 1
     game.score(1, Category.TWOS)
     assert game.current_player.saved_rerolls == 1
+    second_score = next(
+        event for event in game.drain_events() if event.kind is EventKind.TURN_SCORED
+    )
+    assert second_score.data["saved_rerolls"] == 1
+    assert second_score.data["saved_reroll_delta"] == -1
 
 
 def test_leave_current_player_zeroes_card_and_skips_turn() -> None:

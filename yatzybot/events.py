@@ -37,6 +37,56 @@ def _name(user_id: int, names: dict[int, str]) -> str:
     return escape(names.get(user_id, f"#{user_id}"))
 
 
+def _turn_order_details(
+    turn_order: list[int],
+    order_rolls: list[dict[str, int]],
+    translator: Translator,
+    names: dict[int, str],
+) -> str:
+    lines = [translator.gettext("🎲 Turn-order rolls:")]
+    remaining = turn_order.copy()
+    rolls = iter(order_rolls)
+    position = 1
+    while len(remaining) > 1:
+        contenders = remaining.copy()
+        lines.append(translator.gettext("Position {position}:", position=position))
+        while len(contenders) > 1:
+            attempt = [next(rolls) for _ in contenders]
+            lines.append(
+                " · ".join(
+                    f"{_name(item['player_id'], names)}: {DICE_FACES[item['value']]}"
+                    for item in attempt
+                )
+            )
+            highest = max(item["value"] for item in attempt)
+            contenders = [item["player_id"] for item in attempt if item["value"] == highest]
+            if len(contenders) > 1:
+                players = ", ".join(_name(player_id, names) for player_id in contenders)
+                lines.append(
+                    translator.gettext(
+                        "🤝 Tie: {players}. They roll again.", players=players
+                    )
+                )
+        winner = contenders[0]
+        lines.append(
+            translator.gettext(
+                "✅ {player} takes position {position}.",
+                player=_name(winner, names),
+                position=position,
+            )
+        )
+        remaining.remove(winner)
+        position += 1
+    if remaining:
+        lines.append(
+            translator.gettext(
+                "🔚 {player} takes the last position.",
+                player=_name(remaining[0], names),
+            )
+        )
+    return "\n".join(lines)
+
+
 def render_notice(
     notice: Notice,
     translator: Translator,
@@ -50,10 +100,17 @@ def render_notice(
             "🎮 {player} joined the game.", player=_name(args["player_id"], names)
         )
     if kind == EventKind.GAME_STARTED.value:
-        order = " → ".join(_name(user_id, names) for user_id in args["turn_order"])
-        return translator.gettext(
+        turn_order = args["turn_order"]
+        order = " → ".join(_name(user_id, names) for user_id in turn_order)
+        message = translator.gettext(
             "🚀 <b>Game started!</b>\nTurn order: {order}", order=order
         )
+        order_rolls = args.get("order_rolls", [])
+        if order_rolls:
+            message += "\n\n" + _turn_order_details(
+                turn_order, order_rolls, translator, names
+            )
+        return message
     if kind == "automatic_move":
         from libyatzy import Category
 
@@ -98,6 +155,14 @@ def render_notice(
             message += "\n\n" + translator.gettext(
                 "🎲 Dice history:\n{history}", history=rolls
             )
+        if variant.maxi and "saved_rerolls" in args:
+            saved = args["saved_rerolls"]
+            saved_text = translator.ngettext(
+                "Saved reroll: {n}", "Saved rerolls: {n}", saved
+            )
+            if "saved_reroll_delta" in args:
+                saved_text += f" ({args['saved_reroll_delta']:+})"
+            message += f"\n\n🔁 {saved_text}"
         serialized_scorecard = args.get("scorecard")
         if serialized_scorecard is not None:
             scorecard = Scorecard.deserialize(variant, serialized_scorecard)
@@ -165,7 +230,15 @@ def render_error(
             player=_name(args["expected_player"], names),
         )
     if notice.kind == "owner_only":
-        minutes = max(1, (args.get("seconds", 0) + 59) // 60)
+        seconds = args.get("seconds", 0)
+        if seconds >= 3600:
+            hours = max(1, (seconds + 3599) // 3600)
+            return translator.ngettext(
+                "Only the administrator can do this. Retry in {n} hour.",
+                "Only the administrator can do this. Retry in {n} hours.",
+                hours,
+            )
+        minutes = max(1, (seconds + 59) // 60)
         return translator.ngettext(
             "Only the administrator can do this. Retry in {n} minute.",
             "Only the administrator can do this. Retry in {n} minutes.",

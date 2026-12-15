@@ -405,8 +405,11 @@ class YatzyGame:
         except ValueError as error:
             raise GameError(ErrorCode.UNKNOWN_ACTION) from error
         result = player.scorecard.commit(self.hand, category)
+        saved_reroll_delta = 0
         if self.variant.maxi:
             player.saved_rerolls += self.remaining_base_rerolls
+            saved_spent = max(0, len(self.dice_history) - 1 - self.BASE_REROLLS)
+            saved_reroll_delta = self.remaining_base_rerolls - saved_spent
         self._touch()
         self._emit(
             EventKind.TURN_SCORED,
@@ -418,6 +421,7 @@ class YatzyGame:
                 "yahtzee_bonus": result.yahtzee_bonus,
                 "total": result.total,
                 "saved_rerolls": player.saved_rerolls,
+                "saved_reroll_delta": saved_reroll_delta,
                 "dice_history": [list(hand) for hand in self.dice_history],
                 "scorecard": player.scorecard.serialize(),
             },

@@ -81,7 +81,7 @@ A partial unique index permits only one lobby or active game per chat. Finished 
 
 ## Event projection and outbox delivery
 
-The engine emits typed `GameEvent` values. `yatzybot/events.py` projects them into transport-level `Notice` objects before the engine event queue is drained. Scoring events include the turn's dice history and the player's serialized scorecard, so the persisted notice can render a complete turn summary. Notices are persisted as JSON and rendered later using the chat's current locale and player names.
+The engine emits typed `GameEvent` values. `yatzybot/events.py` projects them into transport-level `Notice` objects before the engine event queue is drained. Start events retain every turn-order roll for rendering ties and position selection. Scoring events include the turn's dice history and the player's serialized scorecard, so the persisted notice can render a complete turn summary. Maxi scoring notices also show the saved-reroll total and its net change. Notices are persisted as JSON and rendered later using the chat's current locale and player names.
 
 Delivery uses a database claim lease so another worker does not intentionally claim the same entry. The manager handles:
 

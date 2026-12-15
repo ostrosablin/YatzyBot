@@ -83,7 +83,7 @@ Production defaults to `SecureRandomSource`, based on `secrets`, and `time.time`
 
 ## Events
 
-The engine records `GameEvent` values for game creation, joins, starts, turns, rolls, scoring, departures, ownership changes, and game completion. `TURN_SCORED` includes the complete dice history and the player's updated scorecard for persistent turn summaries. `drain_events()` returns and clears the queue.
+The engine records `GameEvent` values for game creation, joins, starts, turns, rolls, scoring, departures, ownership changes, and game completion. `GAME_STARTED` includes every turn-order roll so integrations can show tie-breaking and the selection of each position. `TURN_SCORED` includes the complete dice history and the player's updated scorecard for persistent turn summaries; in Maxi variants it also includes the resulting reroll bank and its net change during the turn. `drain_events()` returns and clears the queue.
 
 The bot projects and persists notices before serializing the game in the same transaction. Other integrations should follow the same rule: once events are drained, the integration owns their delivery or storage.
 

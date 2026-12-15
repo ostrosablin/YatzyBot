@@ -37,6 +37,15 @@ def test_dice_weights_and_yahtzee_probability_are_exact() -> None:
     assert yahtzee.variance > 100
 
 
+def test_category_statistics_account_for_additional_rerolls() -> None:
+    regular = category_statistics(Variant.MAXI_YATZY, Category.SIXES)
+    with_bank = category_statistics(Variant.MAXI_YATZY, Category.SIXES, 5)
+    assert with_bank.mean > regular.mean
+    assert with_bank.variance > 0
+    with pytest.raises(ValueError, match="non-negative"):
+        category_statistics(Variant.MAXI_YATZY, Category.SIXES, -1)
+
+
 @pytest.mark.parametrize("variant", list(Variant))
 def test_hard_is_deterministic_stateless_and_legal(variant: Variant) -> None:
     game = started_game(variant, [1, 2, 3, 4, 5, 6][: variant.dice_count])
@@ -57,6 +66,14 @@ def test_reroll_targets_change_with_the_open_scorecard() -> None:
     second = HeuristicController().choose_action(used_straight, 1)
     assert first == RerollAction((1,))
     assert second == RerollAction((0, 1, 2, 3))
+
+
+def test_maxi_five_sixes_preserves_upper_bonus_opportunity() -> None:
+    game = started_game(Variant.MAXI_YATZY, [1, 6, 6, 6, 6, 6])
+    game.rerolls_used = YatzyGame.BASE_REROLLS
+    assert HeuristicController(Difficulty.HARD).choose_action(game, 1) == ScoreAction(
+        Category.SIXES
+    )
 
 
 def test_forced_maxi_banks_rerolls_instead_of_chasing_ones() -> None:

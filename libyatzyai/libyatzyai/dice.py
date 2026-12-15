@@ -81,13 +81,17 @@ def keeper_moments(space: DiceSpace, following: dict[Dice, Moments]) -> dict[Dic
 
 
 @lru_cache(maxsize=None)
-def category_statistics(variant: Variant, category: Category) -> CategoryStatistics:
+def category_statistics(
+    variant: Variant, category: Category, rerolls: int = 2
+) -> CategoryStatistics:
+    if rerolls < 0:
+        raise ValueError("Reroll count must be non-negative")
     space = dice_space(variant.dice_count)
     roll: dict[Dice, Moments] = {}
     for hand in space.hands:
         score = score_category(category, hand, variant)
         roll[hand] = (float(score), float(score * score))
-    for _ in range(2):
+    for _ in range(rerolls):
         keepers = keeper_moments(space, roll)
         roll = {}
         for hand in space.hands:
