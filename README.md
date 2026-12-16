@@ -12,6 +12,8 @@ YatzyBot is a bilingual Telegram bot for solo and multiplayer Yatzy/Yahtzee. It 
 - SQLite recovery of active games, panel state, and pending notices after a restart.
 - A sliding-window Telegram rate limiter with `RetryAfter` handling.
 
+Official copy of this bot runs as @YahtzeeYatzyBot in Telegram.
+
 ## Architecture
 
 The three top-level packages have separate responsibilities:
