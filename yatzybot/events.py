@@ -77,6 +77,7 @@ def _turn_order_details(
         )
         remaining.remove(winner)
         position += 1
+        lines.append("")
     if remaining:
         lines.append(
             translator.gettext(

@@ -132,6 +132,13 @@ async def test_turn_order_notice_shows_rolls_ties_and_each_position(
         "ru": ["Carol занимает позицию 1", "Bob занимает позицию 2", "Alice занимает последнюю позицию"],
     }[locale]
     assert all(expected in message for expected in expected_positions)
+    second_position = {"en": "Position 2:", "ru": "Позиция 2:"}[locale]
+    last_position = {
+        "en": "🔚 Alice takes the last position.",
+        "ru": "🔚 Alice занимает последнюю позицию.",
+    }[locale]
+    assert f"{expected_positions[0]}.\n\n{second_position}" in message
+    assert f"{expected_positions[1]}.\n\n{last_position}" in message
     assert "Carol → Bob → Alice" in message
 
 
